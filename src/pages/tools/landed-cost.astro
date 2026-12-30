@@ -1,0 +1,304 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NoticeBox from "../../components/NoticeBox.astro";
+import { SITE } from "../../config/site";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
+    { "@type": "ListItem", position: 2, name: "Tools", item: new URL("/tools", SITE.url).href },
+    {
+      "@type": "ListItem",
+      position: 3,
+      name: "Landed Cost Calculator",
+      item: new URL("/tools/landed-cost", SITE.url).href,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Landed Cost Calculator"
+  description="Estimate the overseas cost of a guitar or pedal from Japan using item price, exchange rate, proxy fee, shipping, and an optional customs percentage."
+  canonicalPath="/tools/landed-cost"
+  jsonLd={jsonLd}
+>
+  <div class="max-w-3xl">
+    <p class="text-sm uppercase tracking-[0.18em] text-gold">Traveler tool</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl">Landed cost calculator</h1>
+    <p class="mt-4 text-lg text-ink-soft">
+      Add the yen asking price, a current exchange rate, a proxy fee, and a shipping estimate.
+      The total is a planning figure for an overseas purchase from Japan.
+    </p>
+  </div>
+
+  <div class="mt-8">
+    <NoticeBox title="Estimated / For Reference Only">
+      <p>
+        This calculator does not quote a final checkout total. US de minimis rules changed in August
+        2025. Confirm current customs rates, carrier surcharges, insurance, and CITES rules
+        independently before you buy or ship. Proxy fees and postage change, and this site does not
+        buy, pack, or ship instruments.
+      </p>
+    </NoticeBox>
+  </div>
+
+  <form id="landed-cost-form" class="mt-10 grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+    <section class="rounded-3xl border border-line bg-card p-5 sm:p-6">
+      <h2 class="font-serif text-2xl">Inputs</h2>
+
+      <label class="mt-5 block text-sm">
+        <span class="mb-1 block text-ink-soft">Item price (JPY)</span>
+        <input
+          id="item-price"
+          type="number"
+          min="0"
+          step="1"
+          inputmode="numeric"
+          placeholder="Example: 180000"
+          class="w-full rounded-xl border border-line bg-paper px-3 py-3"
+        />
+      </label>
+
+      <label class="mt-4 block text-sm">
+        <span class="mb-1 block text-ink-soft">Estimated / Enter current rate</span>
+        <input
+          id="fx-rate"
+          type="number"
+          min="0"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="Yen per 1 US dollar"
+          class="w-full rounded-xl border border-line bg-paper px-3 py-3"
+        />
+        <span class="mt-1 block text-xs text-ink-soft">
+          Enter yen per 1 USD from a current source. This page does not fetch a live rate.
+        </span>
+      </label>
+
+      <fieldset class="mt-5">
+        <legend class="text-sm text-ink-soft">Proxy service fee</legend>
+        <div class="mt-2 grid gap-2">
+          <label class="flex items-start gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-sm">
+            <input type="radio" name="proxy" value="0" checked class="mt-1" />
+            <span>No proxy fee / already included</span>
+          </label>
+          <label class="flex items-start gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-sm">
+            <input type="radio" name="proxy" value="300" class="mt-1" />
+            <span>ZenMarket ¥300 / item reference (recommended stores)</span>
+          </label>
+          <label class="flex items-start gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-sm">
+            <input type="radio" name="proxy" value="500" class="mt-1" />
+            <span>ZenMarket ¥500 / item reference (most stores)</span>
+          </label>
+          <label class="flex items-start gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-sm">
+            <input type="radio" name="proxy" value="800" class="mt-1" />
+            <span>ZenMarket ¥800 / item reference (some marketplaces)</span>
+          </label>
+          <label class="flex items-start gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-sm">
+            <input type="radio" name="proxy" value="500-buyee" class="mt-1" />
+            <span>Buyee ¥500 / order reference</span>
+          </label>
+          <label class="flex items-start gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-sm">
+            <input type="radio" name="proxy" value="custom" class="mt-1" />
+            <span>Custom proxy fee</span>
+          </label>
+        </div>
+        <label class="mt-3 block text-sm">
+          <span class="mb-1 block text-ink-soft">Custom proxy fee (JPY)</span>
+          <input
+            id="custom-proxy"
+            type="number"
+            min="0"
+            step="1"
+            inputmode="numeric"
+            value="0"
+            class="w-full rounded-xl border border-line bg-paper px-3 py-3"
+          />
+        </label>
+        <p class="mt-2 text-xs text-ink-soft">
+          ZenMarket ¥300–¥800 per item and Buyee ¥500 per order are published reference fees, not a
+          quote. Optional plans, deposit fees, and domestic postage are not included.
+        </p>
+      </fieldset>
+
+      <fieldset class="mt-5">
+        <legend class="text-sm text-ink-soft">International shipping estimate</legend>
+        <div class="mt-2 grid gap-2">
+          <label class="flex items-start gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-sm">
+            <input type="radio" name="shipping-preset" value="28000" checked class="mt-1" />
+            <span>Guitar with hard case — starting estimate ¥28,000</span>
+          </label>
+          <label class="flex items-start gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-sm">
+            <input type="radio" name="shipping-preset" value="22000" class="mt-1" />
+            <span>Guitar with soft case — starting estimate ¥22,000</span>
+          </label>
+          <label class="flex items-start gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-sm">
+            <input type="radio" name="shipping-preset" value="4500" class="mt-1" />
+            <span>Pedal — starting estimate ¥4,500</span>
+          </label>
+          <label class="flex items-start gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-sm">
+            <input type="radio" name="shipping-preset" value="custom" class="mt-1" />
+            <span>Custom shipping amount</span>
+          </label>
+        </div>
+        <label class="mt-3 block text-sm">
+          <span class="mb-1 block text-ink-soft">Shipping amount (JPY)</span>
+          <input
+            id="shipping-amount"
+            type="number"
+            min="0"
+            step="1"
+            inputmode="numeric"
+            value="28000"
+            class="w-full rounded-xl border border-line bg-paper px-3 py-3"
+          />
+        </label>
+        <p class="mt-2 text-xs text-ink-soft">
+          Shipping presets are editable starting estimates only. Guitar cartons, remote destinations,
+          and carrier fuel surcharges can change the real quote.
+        </p>
+      </fieldset>
+
+      <label class="mt-5 block text-sm">
+        <span class="mb-1 flex items-center justify-between gap-3 text-ink-soft">
+          <span>Optional customs / duty</span>
+          <span id="duty-label">0%</span>
+        </span>
+        <input
+          id="duty-rate"
+          type="range"
+          min="0"
+          max="30"
+          step="0.5"
+          value="0"
+          class="w-full accent-oxblood"
+        />
+        <span class="mt-1 block text-xs text-ink-soft">
+          Applied to item price plus shipping. Leave at 0% until you confirm the rate for your country.
+        </span>
+      </label>
+    </section>
+
+    <section class="rounded-3xl border border-line bg-card p-5 sm:p-6">
+      <h2 class="font-serif text-2xl">Estimated total</h2>
+      <p id="landed-status" class="mt-3 text-sm text-ink-soft">
+        Enter an item price and the current yen-per-dollar rate to see an estimate.
+      </p>
+      <dl class="mt-5 space-y-3 text-sm">
+        <div class="flex items-center justify-between gap-4 border-b border-line pb-2">
+          <dt class="text-ink-soft">Item price</dt>
+          <dd id="line-item">—</dd>
+        </div>
+        <div class="flex items-center justify-between gap-4 border-b border-line pb-2">
+          <dt class="text-ink-soft">Proxy fee</dt>
+          <dd id="line-proxy">—</dd>
+        </div>
+        <div class="flex items-center justify-between gap-4 border-b border-line pb-2">
+          <dt class="text-ink-soft">Shipping estimate</dt>
+          <dd id="line-shipping">—</dd>
+        </div>
+        <div class="flex items-center justify-between gap-4 border-b border-line pb-2">
+          <dt class="text-ink-soft">Customs / duty estimate</dt>
+          <dd id="line-duty">—</dd>
+        </div>
+      </dl>
+      <div class="mt-6 rounded-2xl bg-paper px-4 py-4">
+        <p class="text-xs uppercase tracking-[0.16em] text-gold">Estimated / For Reference Only</p>
+        <p id="total-jpy" class="mt-2 font-serif text-3xl">—</p>
+        <p id="total-usd" class="mt-1 text-lg text-ink-soft">—</p>
+      </div>
+      <p class="mt-4 text-xs text-ink-soft">
+        The USD figure uses only the rate you typed. It is not a bank, card, or proxy settlement rate.
+      </p>
+    </section>
+  </form>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#landed-cost-form");
+  const itemInput = document.querySelector<HTMLInputElement>("#item-price");
+  const rateInput = document.querySelector<HTMLInputElement>("#fx-rate");
+  const customProxyInput = document.querySelector<HTMLInputElement>("#custom-proxy");
+  const shippingInput = document.querySelector<HTMLInputElement>("#shipping-amount");
+  const dutyInput = document.querySelector<HTMLInputElement>("#duty-rate");
+  const dutyLabel = document.querySelector("#duty-label");
+  const statusEl = document.querySelector("#landed-status");
+  const lineItem = document.querySelector("#line-item");
+  const lineProxy = document.querySelector("#line-proxy");
+  const lineShipping = document.querySelector("#line-shipping");
+  const lineDuty = document.querySelector("#line-duty");
+  const totalJpy = document.querySelector("#total-jpy");
+  const totalUsd = document.querySelector("#total-usd");
+
+  function yen(value: number): string {
+    return `¥${Math.round(value).toLocaleString("en-US")}`;
+  }
+
+  function usd(value: number): string {
+    return `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function selectedValue(name: string): string {
+    return form?.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? "";
+  }
+
+  function proxyFee(): number {
+    const selected = selectedValue("proxy");
+    if (selected === "custom") return Number(customProxyInput?.value || 0);
+    if (selected === "500-buyee") return 500;
+    return Number(selected || 0);
+  }
+
+  function syncShippingFromPreset() {
+    const selected = selectedValue("shipping-preset");
+    if (selected !== "custom" && shippingInput) {
+      shippingInput.value = selected;
+    }
+  }
+
+  function update() {
+    const item = Number(itemInput?.value || 0);
+    const rate = Number(rateInput?.value || 0);
+    const proxy = proxyFee();
+    const shipping = Number(shippingInput?.value || 0);
+    const dutyPercent = Number(dutyInput?.value || 0);
+    const duty = (item + shipping) * (dutyPercent / 100);
+    const total = item + proxy + shipping + duty;
+
+    if (dutyLabel) dutyLabel.textContent = `${dutyPercent}%`;
+    if (lineItem) lineItem.textContent = item > 0 ? yen(item) : "—";
+    if (lineProxy) lineProxy.textContent = yen(proxy);
+    if (lineShipping) lineShipping.textContent = yen(shipping);
+    if (lineDuty) lineDuty.textContent = yen(duty);
+
+    if (item <= 0) {
+      if (statusEl) statusEl.textContent = "Enter an item price and the current yen-per-dollar rate to see an estimate.";
+      if (totalJpy) totalJpy.textContent = "—";
+      if (totalUsd) totalUsd.textContent = "—";
+      return;
+    }
+
+    if (totalJpy) totalJpy.textContent = yen(total);
+    if (rate > 0) {
+      if (statusEl) statusEl.textContent = "Estimated total using the rate you entered.";
+      if (totalUsd) totalUsd.textContent = `${usd(total / rate)} at ¥${rate} per $1`;
+    } else {
+      if (statusEl) statusEl.textContent = "Enter the current yen-per-dollar rate to convert the estimate to USD.";
+      if (totalUsd) totalUsd.textContent = "USD total waits for your rate";
+    }
+  }
+
+  form?.addEventListener("input", update);
+  form?.addEventListener("change", (event) => {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.name === "shipping-preset") {
+      syncShippingFromPreset();
+    }
+    update();
+  });
+
+  update();
+</script>

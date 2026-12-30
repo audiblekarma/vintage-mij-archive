@@ -1,0 +1,172 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NoticeBox from "../../components/NoticeBox.astro";
+import { SITE } from "../../config/site";
+import { SEARCH_DESTINATIONS, SEARCH_FILTERS, SEARCH_PRESETS } from "../../data/searchLexicon";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
+    { "@type": "ListItem", position: 2, name: "Tools", item: new URL("/tools", SITE.url).href },
+    {
+      "@type": "ListItem",
+      position: 3,
+      name: "EN→JA Search Launcher",
+      item: new URL("/tools/search-launcher", SITE.url).href,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="EN→JA Cross-Store Search Launcher"
+  description="Convert an English MIJ brand or model into a Japanese search query and open official Digimart, Ishibashi Music, and Ikebe Music result pages. No scraping."
+  canonicalPath="/tools/search-launcher"
+  jsonLd={jsonLd}
+>
+  <div class="max-w-3xl">
+    <p class="text-sm uppercase tracking-[0.18em] text-gold">Traveler tool</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl">EN→JA search launcher</h1>
+    <p class="mt-4 text-lg text-ink-soft">
+      Choose or type an English MIJ brand, model, or keyword. This page converts it into a Japanese
+      search query and opens the official result pages in a new tab. It does not scrape listings or
+      copy shop inventory onto this site.
+    </p>
+  </div>
+
+  <div class="mt-8">
+    <NoticeBox title="External search only / No scraping">
+      <p>
+        Result pages belong to Digimart, Ishibashi Music, and Ikebe Music. Prices, stock, and shop
+        rules can change after you leave this site. Digimart opens the brand and model search;
+        decade and used tags are added to the Rakuten shop searches, where listing titles usually
+        include 中古. This launcher is not affiliated with those shops and does not guarantee that a
+        search will find a matching guitar.
+      </p>
+    </NoticeBox>
+  </div>
+
+  <section class="mt-10 rounded-3xl border border-line bg-card p-5 sm:p-6">
+    <p class="text-sm text-ink-soft">Common MIJ searches</p>
+    <p class="mt-1 text-xs text-ink-soft">
+      The Teisco chip starts from the brand name. Spectrum 5 stock is often thin, and a narrower
+      model search can return an empty official result page.
+    </p>
+    <div class="mt-3 flex flex-wrap gap-2" id="search-presets">
+      {
+        SEARCH_PRESETS.map((preset) => (
+          <button
+            type="button"
+            class="search-preset rounded-full border border-line bg-paper px-3 py-1.5 text-sm text-ink"
+            data-query={preset.query}
+          >
+            {preset.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <label class="mt-5 block text-sm">
+      <span class="mb-1 block text-ink-soft">English brand, model, or keyword</span>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Tokai Love Rock, Yamaha SG-800, or your own text"
+        class="w-full rounded-xl border border-line bg-paper px-3 py-3"
+      />
+    </label>
+
+    <fieldset class="mt-5">
+      <legend class="text-sm text-ink-soft">Optional filters</legend>
+      <div class="mt-2 flex flex-wrap gap-2">
+        {
+          SEARCH_FILTERS.map((filter) => (
+            <label class="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1.5 text-sm">
+              <input type="checkbox" class="search-filter" value={filter.id} />
+              <span>{filter.label}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <div class="mt-6 rounded-2xl bg-paper px-4 py-4">
+      <p class="text-xs uppercase tracking-[0.16em] text-gold">Japanese search query</p>
+      <p id="japanese-query" class="mt-2 font-serif text-2xl" lang="ja">Enter a brand or model to begin.</p>
+    </div>
+
+    <div class="mt-6 grid gap-3">
+      {
+        SEARCH_DESTINATIONS.map((destination) => (
+          <a
+            class="search-link pointer-events-none rounded-2xl border border-line bg-paper px-4 py-4 opacity-50"
+            data-destination={destination.id}
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled="true"
+          >
+            <span class="block font-medium">{destination.label}</span>
+            <span class="mt-1 block text-sm text-ink-soft">{destination.hint}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { SEARCH_DESTINATIONS, toJapaneseCoreQuery, toJapaneseQuery } from "../../data/searchLexicon";
+
+  const input = document.querySelector<HTMLInputElement>("#search-input");
+  const queryEl = document.querySelector("#japanese-query");
+  const presets = [...document.querySelectorAll<HTMLButtonElement>(".search-preset")];
+  const filters = [...document.querySelectorAll<HTMLInputElement>(".search-filter")];
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".search-link")];
+
+  function activeFilters(): string[] {
+    return filters.filter((filter) => filter.checked).map((filter) => filter.value);
+  }
+
+  function refresh() {
+    const english = input?.value ?? "";
+    const filters = activeFilters();
+    const japanese = toJapaneseQuery(english, filters);
+    const digimartQuery = toJapaneseCoreQuery(english);
+    if (queryEl) {
+      queryEl.textContent = japanese || "Enter a brand or model to begin.";
+    }
+
+    for (const link of links) {
+      const destination = SEARCH_DESTINATIONS.find((item) => item.id === link.dataset.destination);
+      if (!destination || !japanese) {
+        link.href = "#";
+        link.setAttribute("aria-disabled", "true");
+        link.classList.add("pointer-events-none", "opacity-50");
+        continue;
+      }
+      link.href =
+        destination.id === "digimart"
+          ? destination.buildUrl(digimartQuery, filters)
+          : destination.buildUrl(english, filters);
+      link.removeAttribute("aria-disabled");
+      link.classList.remove("pointer-events-none", "opacity-50");
+    }
+  }
+
+  input?.addEventListener("input", refresh);
+  for (const filter of filters) {
+    filter.addEventListener("change", refresh);
+  }
+  for (const preset of presets) {
+    preset.addEventListener("click", () => {
+      if (input) input.value = preset.dataset.query ?? "";
+      refresh();
+      input?.focus();
+    });
+  }
+
+  refresh();
+</script>

@@ -1,0 +1,123 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NoticeBox from "../../components/NoticeBox.astro";
+import { SITE } from "../../config/site";
+import { SHOP_PHRASES } from "../../data/shopPhrases";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
+    { "@type": "ListItem", position: 2, name: "Tools", item: new URL("/tools", SITE.url).href },
+    {
+      "@type": "ListItem",
+      position: 3,
+      name: "Shop Phrase Screen",
+      item: new URL("/tools/shop-phrases", SITE.url).href,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Tap-to-Show Shop Phrase Screen"
+  description="Tap a card to show large Japanese shop phrases to staff in Tokyo guitar stores: trying a guitar, tax-free shopping, cases, shipping, photos, and Made in Japan."
+  canonicalPath="/tools/shop-phrases"
+  jsonLd={jsonLd}
+>
+  <div class="max-w-3xl">
+    <p class="text-sm uppercase tracking-[0.18em] text-gold">Traveler tool</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl">Shop phrase screen</h1>
+    <p class="mt-4 text-lg text-ink-soft">
+      For Ochanomizu, Shibuya, and Shinjuku shop visits. Tap a card, turn the phone toward the staff
+      member, and show the large Japanese text. English and romaji stay on the card for you.
+    </p>
+  </div>
+
+  <div class="mt-8">
+    <NoticeBox title="Show the screen / Ask first">
+      <p>
+        These phrases are polite starting points, not a guarantee of shop policy. Tax-free rules,
+        photography, trial playing, and overseas shipping vary by store. Confirm the current answer
+        with the staff member in front of you.
+      </p>
+    </NoticeBox>
+  </div>
+
+  <section class="mt-10 grid gap-4">
+    {
+      SHOP_PHRASES.map((phrase) => (
+        <button
+          type="button"
+          class="phrase-card rounded-3xl border border-line bg-card p-5 text-left hover:border-oxblood"
+          data-japanese={phrase.japanese}
+          data-romaji={phrase.romaji}
+          data-english={phrase.english}
+        >
+          <p class="text-xs uppercase tracking-[0.16em] text-gold">Tap to show staff</p>
+          <h2 class="mt-2 font-serif text-2xl sm:text-3xl">{phrase.english}</h2>
+          <p class="mt-3 text-xl text-ink" lang="ja">{phrase.japanese}</p>
+          <p class="mt-1 text-sm text-ink-soft">{phrase.romaji}</p>
+          <p class="mt-4 text-sm text-ink-soft">{phrase.note}</p>
+        </button>
+      ))
+    }
+  </section>
+</BaseLayout>
+
+<dialog
+  id="phrase-modal"
+  class="phrase-modal m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-[#11100e] p-0 text-white backdrop:bg-black/70"
+  aria-labelledby="phrase-modal-japanese"
+>
+  <div class="flex min-h-dvh flex-col px-5 py-6 sm:px-10 sm:py-10">
+    <div class="flex items-center justify-between gap-4">
+      <p class="text-sm uppercase tracking-[0.18em] text-[#d7cbb8]">Show this to shop staff</p>
+      <button
+        type="button"
+        id="phrase-modal-close"
+        class="rounded-full border border-white/30 px-4 py-2 text-sm text-white"
+      >
+        Close
+      </button>
+    </div>
+    <div class="flex flex-1 flex-col justify-center py-8">
+      <p
+        id="phrase-modal-japanese"
+        class="font-serif text-4xl leading-tight sm:text-6xl"
+        lang="ja"
+      ></p>
+      <p id="phrase-modal-romaji" class="mt-6 text-lg text-[#d7cbb8] sm:text-xl"></p>
+      <p id="phrase-modal-english" class="mt-3 text-lg text-white/80 sm:text-xl"></p>
+    </div>
+    <p class="text-sm text-[#d7cbb8]">Tap Close when the conversation continues.</p>
+  </div>
+</dialog>
+
+<script>
+  const modal = document.querySelector<HTMLDialogElement>("#phrase-modal");
+  const japaneseEl = document.querySelector("#phrase-modal-japanese");
+  const romajiEl = document.querySelector("#phrase-modal-romaji");
+  const englishEl = document.querySelector("#phrase-modal-english");
+  const closeButton = document.querySelector<HTMLButtonElement>("#phrase-modal-close");
+  const cards = [...document.querySelectorAll<HTMLButtonElement>(".phrase-card")];
+
+  function openPhrase(card: HTMLButtonElement) {
+    if (!modal || !japaneseEl || !romajiEl || !englishEl) return;
+    japaneseEl.textContent = card.dataset.japanese ?? "";
+    romajiEl.textContent = card.dataset.romaji ?? "";
+    englishEl.textContent = card.dataset.english ?? "";
+    modal.showModal();
+    closeButton?.focus();
+  }
+
+  for (const card of cards) {
+    card.addEventListener("click", () => openPhrase(card));
+  }
+
+  closeButton?.addEventListener("click", () => modal?.close());
+  modal?.addEventListener("click", (event) => {
+    if (event.target === modal) modal.close();
+  });
+</script>

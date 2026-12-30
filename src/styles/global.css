@@ -31,3 +31,7 @@ body {
   outline: 2px solid var(--color-oxblood);
   outline-offset: 3px;
 }
+
+.phrase-modal::backdrop {
+  background: rgba(17, 16, 14, 0.72);
+}
