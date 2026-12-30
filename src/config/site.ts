@@ -1,5 +1,5 @@
 export const SITE = {
-  name: "MIJ Guitar Archive",
+  name: "Vintage MIJ Archive",
   tagline: "Sold-archive photos and shop-language tools for Made-in-Japan vintage guitars",
   description:
     "An English reference archive of previously sold Made-in-Japan vintage guitars, plus a Japanese condition decoder for travelers and overseas collectors.",
