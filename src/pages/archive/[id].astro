@@ -11,6 +11,10 @@ import {
   guitarTitle,
   loadPublishedGuitars,
 } from "../../lib/guitars";
+import {
+  buildYouTubeSearchUrl,
+  shouldShowYouTubeSearch,
+} from "../../lib/youtubeSearch";
 
 export function getStaticPaths() {
   return loadPublishedGuitars().map((guitar) => ({
@@ -30,6 +34,8 @@ const pageUrl = new URL(`/archive/${guitar.id}`, SITE.url).href;
 const ogImage = guitar.images[0]?.src ?? SITE.defaultOgImage;
 const specEntries = Object.entries(guitar.specs);
 const mainImage = guitar.images[0];
+const showYouTubeSearch = shouldShowYouTubeSearch(guitar.id);
+const youtubeSearchUrl = showYouTubeSearch ? buildYouTubeSearchUrl(guitar) : "";
 
 const jsonLd = [
   {
@@ -214,6 +220,24 @@ const jsonLd = [
           </tbody>
         </table>
       </div>
+
+      {
+        showYouTubeSearch && (
+          <div>
+            <a
+              href={youtubeSearchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex rounded-full border border-line bg-card px-5 py-3 text-sm font-medium hover:border-ink"
+            >
+              Listen on YouTube (similar model) ↗
+            </a>
+            <p class="mt-2 text-xs text-ink-soft">
+              Opens YouTube search results for this model (reference audio only — not this exact unit).
+            </p>
+          </div>
+        )
+      }
 
       <section class="rounded-3xl border border-line bg-card p-5">
         <h2 class="font-serif text-3xl">Condition notes</h2>

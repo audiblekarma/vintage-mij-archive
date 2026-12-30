@@ -31,6 +31,7 @@ export interface Guitar {
   images: GuitarImage[];
   thumbSrc: string | null;
   status: string;
+  youtubeSearchQuery: string;
 }
 
 const CSV_PATH = path.join(process.cwd(), "data", "guitars.csv");
@@ -157,6 +158,7 @@ function toGuitar(row: Record<string, string>): Guitar | null {
     images,
     thumbSrc: first?.thumbSrc ?? null,
     status: cell(row, "status"),
+    youtubeSearchQuery: cell(row, "youtube_search_query", "youtubeSearchQuery"),
   };
 }
 
