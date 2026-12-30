@@ -1,0 +1,61 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../config/site";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
+    { "@type": "ListItem", position: 2, name: "Disclaimer", item: new URL("/disclaimer", SITE.url).href },
+  ],
+};
+---
+
+<BaseLayout
+  title="Disclaimer"
+  description="Estimated values only. No authenticity guarantee, no buying or shipping proxy, and official sources for tax-free, customs, and CITES rules."
+  canonicalPath="/disclaimer"
+  jsonLd={jsonLd}
+>
+  <article class="max-w-3xl">
+    <p class="text-sm uppercase tracking-[0.18em] text-gold">Legal</p>
+    <h1 class="mt-2 font-serif text-4xl">Disclaimer</h1>
+    <div class="mt-6 space-y-5 text-ink-soft">
+      <p>
+        {SITE.name} publishes historical reference material. Years, factories, condition notes,
+        and prices are <strong class="text-ink">Estimated</strong> /
+        <strong class="text-ink">For Reference Only</strong>. They are not appraisals, certificates
+        of authenticity, or promises about current market value.
+      </p>
+      <p>
+        Archive pages describe instruments that were previously sold. They are not current listings,
+        and this site does not sell guitars.
+      </p>
+      <p>
+        We do not provide buying, holding, packing, or shipping proxy services. We do not inspect
+        instruments on your behalf, and we do not guarantee that any guitar is authentic, original,
+        or suitable for travel.
+      </p>
+      <p>
+        Japan’s tax-free shopping rules changed to a refund method from 1 November 2026. Confirm
+        the current procedure with the shop, airport customs, and official Japanese government
+        sources before you buy.
+      </p>
+      <p>
+        United States de minimis treatment changed on 29 August 2025. Duties, taxes, and entry
+        rules depend on your country and the shipment. Check official customs guidance before
+        importing a guitar.
+      </p>
+      <p>
+        Some vintage instruments contain restricted woods such as Brazilian rosewood. CITES rules
+        can affect travel and shipping. Confirm requirements with the relevant authorities and
+        your airline before you move an instrument across a border.
+      </p>
+      <p>
+        Shop hours, inventory, and store policies change. Always verify details with the shop or
+        the official source. {SITE.affiliationNote}.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

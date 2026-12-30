@@ -1,0 +1,68 @@
+---
+import type { Guitar } from "../lib/guitars";
+import { formatJpy, formatUsd, guitarAlt, guitarSearchBlob, guitarTitle } from "../lib/guitars";
+
+interface Props {
+  guitar: Guitar;
+}
+
+const { guitar } = Astro.props;
+const title = guitarTitle(guitar);
+---
+
+<article
+  class="guitar-card flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-card shadow-sm"
+  data-brand={guitar.brand}
+  data-category={guitar.category}
+  data-search={guitarSearchBlob(guitar)}
+>
+  <a
+    href={`/archive/${guitar.id}`}
+    class="flex aspect-[4/3] max-h-[240px] items-center justify-center border-b border-stone-100 bg-white p-2"
+  >
+    {
+      guitar.thumbSrc ? (
+        <img
+          src={guitar.thumbSrc}
+          alt={guitarAlt(guitar, 1)}
+          class="max-h-full max-w-full object-contain"
+          loading="lazy"
+        />
+      ) : (
+        <div class="px-6 text-center text-sm text-ink-soft">
+          Photos for this archive entry are being prepared.
+        </div>
+      )
+    }
+  </a>
+  <div class="flex flex-1 flex-col gap-3 p-5">
+    <div>
+      <p class="text-xs uppercase tracking-[0.16em] text-gold">{guitar.category || "Archive guitar"}</p>
+      <h2 class="mt-1 font-serif text-2xl leading-tight">
+        <a href={`/archive/${guitar.id}`} class="hover:text-oxblood">{title}</a>
+      </h2>
+    </div>
+    <dl class="grid grid-cols-2 gap-3 text-sm">
+      <div>
+        <dt class="text-ink-soft">Estimated year</dt>
+        <dd class="font-medium">{guitar.yearEst || "Estimated / unlisted"}</dd>
+      </div>
+      <div>
+        <dt class="text-ink-soft">Estimated factory</dt>
+        <dd class="font-medium">{guitar.factoryEst || "Estimated / unlisted"}</dd>
+      </div>
+      <div>
+        <dt class="text-ink-soft">Estimated JPY</dt>
+        <dd class="font-medium">{formatJpy(guitar.priceJpyEst)}</dd>
+      </div>
+      <div>
+        <dt class="text-ink-soft">Estimated USD</dt>
+        <dd class="font-medium">{formatUsd(guitar.priceUsdEst)}</dd>
+      </div>
+    </dl>
+    <p class="mt-auto text-sm">
+      <span class="text-ink-soft">Condition grade:</span>{" "}
+      <span class="font-medium">{guitar.conditionGrade || "See notes"}</span>
+    </p>
+  </div>
+</article>

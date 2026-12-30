@@ -1,0 +1,49 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../config/site";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
+    { "@type": "ListItem", position: 2, name: "Privacy", item: new URL("/privacy", SITE.url).href },
+  ],
+};
+---
+
+<BaseLayout
+  title="Privacy"
+  description="Privacy-first static site with no tracking cookies, no advertising pixels, and no account system."
+  canonicalPath="/privacy"
+  jsonLd={jsonLd}
+>
+  <article class="max-w-3xl">
+    <p class="text-sm uppercase tracking-[0.18em] text-gold">Legal</p>
+    <h1 class="mt-2 font-serif text-4xl">Privacy</h1>
+    <div class="mt-6 space-y-5 text-ink-soft">
+      <p>
+        {SITE.name} is a static website. It does not use tracking cookies, advertising pixels,
+        account logins, or newsletter forms in this Phase 0 release.
+      </p>
+      <p>
+        Pages are prebuilt HTML, CSS, and JavaScript. Search and filters on the archive and
+        condition decoder run in your browser and are not sent to us as a personal profile.
+      </p>
+      <p>
+        The hosting provider may keep ordinary server logs, such as IP address, user agent, and
+        requested URL, for security and operations. Those logs are controlled by the host, not by
+        a tracking cookie on this site.
+      </p>
+      <p>
+        We do not sell personal information. If a later phase adds privacy-preserving analytics or
+        a newsletter, this page will be updated before those features go live.
+      </p>
+      <p>
+        This site has no open contact form for appraisals, serial checks, or buying requests.
+        See the <a href="/faq" class="text-ink underline underline-offset-4">FAQ</a> for the
+        no-reply policy.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

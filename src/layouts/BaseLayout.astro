@@ -1,0 +1,129 @@
+---
+import "../styles/global.css";
+import { FOOTER_LINKS, NAV_LINKS, SITE } from "../config/site";
+
+interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  ogType?: "website" | "article";
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = SITE.description,
+  canonicalPath = Astro.url.pathname,
+  ogImage = SITE.defaultOgImage,
+  ogType = "website",
+  jsonLd,
+} = Astro.props;
+
+const pageTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
+const canonicalUrl = new URL(canonicalPath, Astro.site ?? SITE.url).href;
+const ogImageUrl = new URL(ogImage, Astro.site ?? SITE.url).href;
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    {
+      jsonLdBlocks.map((block) => (
+        <script type="application/ld+json" set:html={JSON.stringify(block)} />
+      ))
+    }
+  </head>
+  <body class="min-h-screen antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2"
+    >
+      Skip to content
+    </a>
+    <header class="border-b border-line bg-card/90 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <a href="/" class="group min-w-0 flex flex-col">
+          <span class="font-serif text-xl tracking-tight text-ink sm:text-2xl">{SITE.name}</span>
+          <span class="hidden text-xs uppercase tracking-[0.18em] text-gold sm:block">
+            Made in Japan reference archive
+          </span>
+        </a>
+        <nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
+          {
+            NAV_LINKS.map((link) => {
+              const href = link.href.replace(/\/$/, "") || "/";
+              const active = currentPath === href || (href !== "/" && currentPath.startsWith(href));
+              return (
+                <a
+                  href={link.href}
+                  class:list={[
+                    "rounded-full px-3 py-2 text-sm transition",
+                    active ? "bg-ink text-paper" : "text-ink-soft hover:bg-paper-deep hover:text-ink",
+                  ]}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {link.label}
+                </a>
+              );
+            })
+          }
+        </nav>
+        <details class="relative md:hidden">
+          <summary class="cursor-pointer list-none rounded-full border border-line bg-paper px-3 py-2 text-sm">
+            Menu
+          </summary>
+          <div class="absolute right-0 z-20 mt-2 w-56 rounded-2xl border border-line bg-card p-2 shadow-lg">
+            {
+              NAV_LINKS.map((link) => (
+                <a href={link.href} class="block rounded-xl px-3 py-2 text-sm text-ink hover:bg-paper">
+                  {link.label}
+                </a>
+              ))
+            }
+          </div>
+        </details>
+      </div>
+    </header>
+    <main id="main" class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <slot />
+    </main>
+    <footer class="border-t border-line bg-card">
+      <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div>
+          <p class="font-serif text-lg">{SITE.name}</p>
+          <p class="mt-1 max-w-xl text-sm text-ink-soft">{SITE.affiliationNote}</p>
+        </div>
+        <nav aria-label="Footer" class="flex flex-wrap gap-4 text-sm">
+          {
+            FOOTER_LINKS.map((link) => (
+              <a href={link.href} class="text-ink-soft underline-offset-4 hover:text-ink hover:underline">
+                {link.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

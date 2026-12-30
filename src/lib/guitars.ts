@@ -1,0 +1,243 @@
+import fs from "node:fs";
+import path from "node:path";
+import Papa from "papaparse";
+
+export interface GuitarImage {
+  src: string;
+  thumbSrc: string;
+  index: number;
+}
+
+export interface Guitar {
+  id: string;
+  brand: string;
+  model: string;
+  yearEst: string;
+  factoryEst: string;
+  category: string;
+  finish: string;
+  bodyWood: string;
+  neckWood: string;
+  pickups: string;
+  weightKg: string;
+  specs: Record<string, string>;
+  soldYear: string;
+  priceJpyEst: string;
+  priceUsdEst: string;
+  conditionNotesEn: string;
+  conditionGrade: string;
+  tags: string[];
+  imageFolder: string;
+  images: GuitarImage[];
+  thumbSrc: string | null;
+  status: string;
+}
+
+const CSV_PATH = path.join(process.cwd(), "data", "guitars.csv");
+const ARCHIVE_IMAGE_ROOT = path.join(process.cwd(), "public", "images", "archive");
+const GALLERY_FILE = /^(\d{2})\.webp$/i;
+const THUMB_FILE = /^(\d{2})-thumb\.webp$/i;
+
+function cell(row: Record<string, string>, ...keys: string[]): string {
+  for (const key of keys) {
+    const value = row[key];
+    if (typeof value === "string" && value.trim()) {
+      return value.trim();
+    }
+  }
+  return "";
+}
+
+function parseSpecs(raw: string): Record<string, string> {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+    return Object.fromEntries(
+      Object.entries(parsed as Record<string, unknown>)
+        .filter(([, value]) => value !== null && value !== undefined && String(value).trim())
+        .map(([key, value]) => [key, String(value)]),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function parseTags(raw: string): string[] {
+  if (!raw) return [];
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(trimmed) as unknown;
+      if (Array.isArray(parsed)) {
+        return parsed.map((item) => String(item).trim()).filter(Boolean);
+      }
+    } catch {
+      // Fall through to delimiter parsing.
+    }
+  }
+  return trimmed
+    .split(/[|;,]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function detectImages(imageFolder: string): GuitarImage[] {
+  if (!imageFolder) return [];
+  const folderPath = path.join(ARCHIVE_IMAGE_ROOT, imageFolder);
+  if (!fs.existsSync(folderPath) || !fs.statSync(folderPath).isDirectory()) {
+    return [];
+  }
+
+  const files = fs.readdirSync(folderPath);
+  const thumbs = new Set(
+    files
+      .map((file) => file.match(THUMB_FILE)?.[1])
+      .filter((value): value is string => Boolean(value)),
+  );
+
+  return files
+    .map((file) => {
+      const match = file.match(GALLERY_FILE);
+      if (!match) return null;
+      const index = Number(match[1]);
+      const padded = match[1];
+      const src = `/images/archive/${imageFolder}/${padded}.webp`;
+      const thumbSrc = thumbs.has(padded)
+        ? `/images/archive/${imageFolder}/${padded}-thumb.webp`
+        : src;
+      return { src, thumbSrc, index };
+    })
+    .filter((image): image is GuitarImage => image !== null)
+    .sort((a, b) => a.index - b.index);
+}
+
+function isPublished(row: Record<string, string>): boolean {
+  const status = cell(row, "status").toLowerCase();
+  const brand = cell(row, "brand");
+  const model = cell(row, "model");
+
+  if (status === "example_delete_before_publish") return false;
+  if (!brand && !model) return false;
+  return status === "published";
+}
+
+function toGuitar(row: Record<string, string>): Guitar | null {
+  if (!isPublished(row)) return null;
+
+  const id = cell(row, "id");
+  if (!id) return null;
+
+  const imageFolder = cell(row, "image_folder", "imageFolder") || id;
+  const images = detectImages(imageFolder);
+  const first = images[0];
+
+  return {
+    id,
+    brand: cell(row, "brand"),
+    model: cell(row, "model"),
+    yearEst: cell(row, "year_est", "yearEst"),
+    factoryEst: cell(row, "factory_est", "factoryEst"),
+    category: cell(row, "category"),
+    finish: cell(row, "finish"),
+    bodyWood: cell(row, "body_wood", "bodyWood"),
+    neckWood: cell(row, "neck_wood", "neckWood"),
+    pickups: cell(row, "pickups"),
+    weightKg: cell(row, "weight_kg", "weightKg"),
+    specs: parseSpecs(cell(row, "specs_json", "specsJson")),
+    soldYear: cell(row, "sold_year", "soldYear"),
+    priceJpyEst: cell(row, "price_jpy_est", "priceJpyEst"),
+    priceUsdEst: cell(row, "price_usd_est", "priceUsdEst"),
+    conditionNotesEn: cell(row, "condition_notes_en", "conditionNotesEn"),
+    conditionGrade: cell(row, "condition_grade", "conditionGrade", "grade"),
+    tags: parseTags(cell(row, "tags")),
+    imageFolder,
+    images,
+    thumbSrc: first?.thumbSrc ?? null,
+    status: cell(row, "status"),
+  };
+}
+
+export function loadPublishedGuitars(): Guitar[] {
+  if (!fs.existsSync(CSV_PATH)) return [];
+
+  const raw = fs.readFileSync(CSV_PATH, "utf8").replace(/^\uFEFF/, "");
+  if (!raw.trim()) return [];
+
+  const parsed = Papa.parse<Record<string, string>>(raw, {
+    header: true,
+    skipEmptyLines: "greedy",
+    transformHeader: (header) => header.trim(),
+  });
+
+  return parsed.data
+    .map((row) => toGuitar(row ?? {}))
+    .filter((guitar): guitar is Guitar => guitar !== null)
+    .sort((a, b) => a.id.localeCompare(b.id, "en"));
+}
+
+export function getGuitarById(id: string): Guitar | undefined {
+  return loadPublishedGuitars().find((guitar) => guitar.id === id);
+}
+
+export function uniqueSorted(values: string[]): string[] {
+  return [...new Set(values.map((value) => value.trim()).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, "en"),
+  );
+}
+
+export function formatJpy(value: string): string {
+  if (!value) return "Not listed";
+  const numeric = Number(value.replace(/[^\d.-]/g, ""));
+  if (!Number.isFinite(numeric)) return value;
+  return `¥${Math.round(numeric).toLocaleString("en-US")}`;
+}
+
+export function formatUsd(value: string): string {
+  if (!value) return "Not listed";
+  const numeric = Number(value.replace(/[^\d.-]/g, ""));
+  if (!Number.isFinite(numeric)) return value;
+  return `$${Math.round(numeric).toLocaleString("en-US")}`;
+}
+
+export function formatWeightKg(value: string): string {
+  if (!value) return "Unlisted";
+  const numeric = Number(value.replace(/[^\d.-]/g, ""));
+  if (!Number.isFinite(numeric)) return value;
+  return `${numeric.toLocaleString("en-US", { maximumFractionDigits: 2 })} kg`;
+}
+
+export function guitarTitle(guitar: Guitar): string {
+  return [guitar.brand, guitar.model].filter(Boolean).join(" ");
+}
+
+export function guitarAlt(guitar: Guitar, photoNumber: number): string {
+  const year = guitar.yearEst || "Unknown year";
+  const name = guitarTitle(guitar) || "MIJ guitar";
+  const finish = guitar.finish ? ` ${guitar.finish}` : "";
+  return `${year} ${name} MIJ vintage guitar${finish} photo ${photoNumber}`;
+}
+
+export function guitarSearchBlob(guitar: Guitar): string {
+  return [
+    guitar.id,
+    guitar.brand,
+    guitar.model,
+    guitar.yearEst,
+    guitar.factoryEst,
+    guitar.category,
+    guitar.finish,
+    guitar.bodyWood,
+    guitar.neckWood,
+    guitar.pickups,
+    guitar.weightKg,
+    guitar.conditionGrade,
+    guitar.conditionNotesEn,
+    ...guitar.tags,
+    ...Object.values(guitar.specs),
+  ]
+    .join(" ")
+    .toLowerCase();
+}

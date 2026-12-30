@@ -1,0 +1,262 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NoticeBox from "../../components/NoticeBox.astro";
+import { SITE } from "../../config/site";
+import {
+  formatJpy,
+  formatUsd,
+  formatWeightKg,
+  getGuitarById,
+  guitarAlt,
+  guitarTitle,
+  loadPublishedGuitars,
+} from "../../lib/guitars";
+
+export function getStaticPaths() {
+  return loadPublishedGuitars().map((guitar) => ({
+    params: { id: guitar.id },
+  }));
+}
+
+const { id } = Astro.params;
+const guitar = id ? getGuitarById(id) : undefined;
+
+if (!guitar) {
+  throw new Error(`Published guitar not found: ${id}`);
+}
+
+const title = guitarTitle(guitar);
+const pageUrl = new URL(`/archive/${guitar.id}`, SITE.url).href;
+const ogImage = guitar.images[0]?.src ?? SITE.defaultOgImage;
+const specEntries = Object.entries(guitar.specs);
+const mainImage = guitar.images[0];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
+      { "@type": "ListItem", position: 2, name: "Sold Archive", item: new URL("/archive", SITE.url).href },
+      { "@type": "ListItem", position: 3, name: title, item: pageUrl },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemPage",
+    name: `${title} sold archive entry`,
+    url: pageUrl,
+    description: `${title} historical reference page. Estimated year, factory, and prices only. This archived instrument is not currently for sale.`,
+    about: {
+      "@type": "Product",
+      name: title,
+      brand: guitar.brand ? { "@type": "Brand", name: guitar.brand } : undefined,
+      category: guitar.category || undefined,
+      description:
+        guitar.conditionNotesEn ||
+        "Previously sold Made-in-Japan vintage guitar documented for historical reference.",
+      image: guitar.images.map((image) => new URL(image.src, SITE.url).href),
+    },
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={`${title} sold-archive page with original photos, estimated year, estimated factory, and historical reference prices.`}
+  canonicalPath={`/archive/${guitar.id}`}
+  ogImage={ogImage}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <p class="text-sm text-ink-soft">
+    <a href="/archive" class="underline-offset-4 hover:underline">Sold Archive</a>
+    <span aria-hidden="true"> / </span>
+    <span>{guitar.id}</span>
+  </p>
+
+  <div class="mt-6 grid items-start gap-8 lg:grid-cols-12">
+    <section class="lg:col-span-6">
+      <div class="mx-auto w-full max-w-[560px]">
+        {
+          !mainImage ? (
+            <div class="flex h-[320px] w-full items-center justify-center overflow-hidden rounded-lg border border-stone-200/80 bg-white px-6 text-center text-sm text-ink-soft sm:h-[460px]">
+              Photos for this archive entry are being prepared.
+            </div>
+          ) : (
+            <>
+              <div class="flex h-[320px] w-full items-center justify-center overflow-hidden rounded-lg border border-stone-200/80 bg-white p-3 sm:h-[460px]">
+                <div class="flex h-full w-full items-center justify-center">
+                  <img
+                    id="archive-main-image"
+                    src={mainImage.src}
+                    alt={guitarAlt(guitar, mainImage.index)}
+                    class="h-auto max-h-full w-auto max-w-full object-contain"
+                  />
+                </div>
+              </div>
+              {
+                guitar.images.length > 1 && (
+                  <div class="mt-3 flex flex-wrap gap-2" id="archive-thumbs">
+                    {guitar.images.map((image, index) => (
+                      <button
+                        type="button"
+                        class:list={[
+                          "archive-thumb rounded bg-white",
+                          index === 0 && "ring-2 ring-stone-800",
+                        ]}
+                        data-src={image.src}
+                        data-alt={guitarAlt(guitar, image.index)}
+                        aria-label={`Show photo ${image.index}`}
+                        aria-pressed={index === 0 ? "true" : "false"}
+                      >
+                        <img
+                          src={image.thumbSrc}
+                          alt=""
+                          class="h-20 w-20 cursor-pointer rounded object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )
+              }
+            </>
+          )
+        }
+      </div>
+    </section>
+
+    <section class="space-y-6 lg:col-span-6">
+      <div>
+        <p class="text-sm uppercase tracking-[0.18em] text-gold">{guitar.category || "Archive guitar"}</p>
+        <h1 class="mt-2 font-serif text-4xl sm:text-5xl">{title}</h1>
+        <p class="mt-4 inline-flex rounded-full bg-ink px-4 py-2 text-sm text-paper">
+          Sold archive · not currently for sale
+        </p>
+      </div>
+
+      <NoticeBox>
+        <p>
+          Year, factory, condition notes, JPY, and USD figures on this page are
+          <strong>Estimated</strong> / <strong>Historical Reference</strong> values from a former
+          seller’s records. They are not a current appraisal, authenticity opinion, or offer for sale.
+        </p>
+      </NoticeBox>
+
+      <div>
+        <h2 class="font-serif text-3xl">Specifications</h2>
+        <table class="mt-4 w-full overflow-hidden rounded-2xl border border-line bg-card text-sm">
+          <tbody>
+            <tr class="border-b border-line">
+              <th class="w-48 bg-paper px-4 py-3 text-left font-medium text-ink-soft">Brand</th>
+              <td class="px-4 py-3">{guitar.brand || "Unlisted"}</td>
+            </tr>
+            <tr class="border-b border-line">
+              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Model</th>
+              <td class="px-4 py-3">{guitar.model || "Unlisted"}</td>
+            </tr>
+            <tr class="border-b border-line">
+              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Estimated year</th>
+              <td class="px-4 py-3">{guitar.yearEst || "Unlisted"}</td>
+            </tr>
+            <tr class="border-b border-line">
+              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Estimated factory</th>
+              <td class="px-4 py-3">{guitar.factoryEst || "Unlisted"}</td>
+            </tr>
+            <tr class="border-b border-line">
+              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Category</th>
+              <td class="px-4 py-3">{guitar.category || "Unlisted"}</td>
+            </tr>
+            <tr class="border-b border-line">
+              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Finish</th>
+              <td class="px-4 py-3">{guitar.finish || "Unlisted"}</td>
+            </tr>
+            <tr class="border-b border-line">
+              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Body wood</th>
+              <td class="px-4 py-3">{guitar.bodyWood || "Unlisted"}</td>
+            </tr>
+            <tr class="border-b border-line">
+              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Neck wood</th>
+              <td class="px-4 py-3">{guitar.neckWood || "Unlisted"}</td>
+            </tr>
+            <tr class="border-b border-line">
+              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Pickups</th>
+              <td class="px-4 py-3">{guitar.pickups || "Unlisted"}</td>
+            </tr>
+            <tr class="border-b border-line">
+              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Weight</th>
+              <td class="px-4 py-3">{formatWeightKg(guitar.weightKg)}</td>
+            </tr>
+            <tr class="border-b border-line">
+              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Sold year</th>
+              <td class="px-4 py-3">{guitar.soldYear || "Unlisted"}</td>
+            </tr>
+            <tr class="border-b border-line">
+              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Estimated JPY</th>
+              <td class="px-4 py-3">{formatJpy(guitar.priceJpyEst)} · Historical Reference</td>
+            </tr>
+            <tr class="border-b border-line">
+              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Estimated USD</th>
+              <td class="px-4 py-3">{formatUsd(guitar.priceUsdEst)} · Historical Reference</td>
+            </tr>
+            <tr class="border-b border-line">
+              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Condition grade</th>
+              <td class="px-4 py-3">{guitar.conditionGrade || "See notes"}</td>
+            </tr>
+            {
+              specEntries.map(([key, value]) => (
+                <tr class="border-b border-line last:border-b-0">
+                  <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">{key}</th>
+                  <td class="px-4 py-3">{value}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <section class="rounded-3xl border border-line bg-card p-5">
+        <h2 class="font-serif text-3xl">Condition notes</h2>
+        <p class="mt-3 whitespace-pre-line text-ink-soft">
+          {guitar.conditionNotesEn || "English condition notes have not been added for this archive entry yet."}
+        </p>
+      </section>
+
+      {
+        guitar.tags.length > 0 && (
+          <section>
+            <h2 class="font-serif text-2xl">Tags</h2>
+            <ul class="mt-3 flex flex-wrap gap-2">
+              {guitar.tags.map((tag) => (
+                <li class="rounded-full border border-line bg-card px-3 py-1 text-sm">{tag}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const mainImage = document.querySelector<HTMLImageElement>("#archive-main-image");
+  const thumbs = [...document.querySelectorAll<HTMLButtonElement>(".archive-thumb")];
+
+  for (const thumb of thumbs) {
+    thumb.addEventListener("click", () => {
+      if (!mainImage) return;
+      const nextSrc = thumb.dataset.src;
+      const nextAlt = thumb.dataset.alt;
+      if (!nextSrc) return;
+      mainImage.src = nextSrc;
+      if (nextAlt) mainImage.alt = nextAlt;
+
+      for (const other of thumbs) {
+        const selected = other === thumb;
+        other.classList.toggle("ring-2", selected);
+        other.classList.toggle("ring-stone-800", selected);
+        other.setAttribute("aria-pressed", selected ? "true" : "false");
+      }
+    });
+  }
+</script>

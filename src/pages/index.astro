@@ -1,0 +1,70 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import NoticeBox from "../components/NoticeBox.astro";
+import { SITE } from "../config/site";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href }],
+};
+---
+
+<BaseLayout title={SITE.name} description={SITE.description} canonicalPath="/" jsonLd={jsonLd}>
+  <section class="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+    <div>
+      <p class="text-sm uppercase tracking-[0.18em] text-gold">Former-seller reference site</p>
+      <h1 class="mt-3 font-serif text-4xl leading-tight sm:text-6xl">
+        Original photos and plain-English notes for Made-in-Japan vintage guitars.
+      </h1>
+      <p class="mt-5 max-w-2xl text-lg text-ink-soft">
+        {SITE.name} is an English hub for overseas collectors and travelers hunting MIJ instruments
+        in Japan. Start with the sold archive, then use the condition decoder when a shop tag is
+        written only in Japanese.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/archive" class="rounded-full bg-ink px-5 py-3 text-sm font-medium text-paper hover:bg-oxblood">
+          Browse the Sold Archive
+        </a>
+        <a
+          href="/tools/condition-decoder"
+          class="rounded-full border border-line bg-card px-5 py-3 text-sm font-medium hover:border-ink"
+        >
+          Open the Condition Decoder
+        </a>
+      </div>
+    </div>
+    <aside class="rounded-[2rem] border border-line bg-card p-6 shadow-sm">
+      <p class="text-sm uppercase tracking-[0.16em] text-gold">What this site is</p>
+      <ul class="mt-4 space-y-3 text-ink-soft">
+        <li>Original archive photos from instruments a former seller actually handled.</li>
+        <li>Estimated years, factories, and historical JPY / USD reference prices.</li>
+        <li>A practical decoder for Japanese used-guitar grades and condition phrases.</li>
+        <li>A static, privacy-first site with no tracking cookies and no appraisal desk.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="mt-14 grid gap-6 md:grid-cols-2">
+    <a href="/archive" class="rounded-3xl border border-line bg-card p-6 hover:border-oxblood">
+      <p class="text-sm uppercase tracking-[0.16em] text-gold">Sold Archive</p>
+      <h2 class="mt-2 font-serif text-3xl">See the guitars, not a stock photo.</h2>
+      <p class="mt-3 text-ink-soft">
+        Each published entry is a historical record: gallery, specs, English condition notes, and
+        estimated reference prices. Nothing in the archive is currently offered for sale here.
+      </p>
+    </a>
+    <a href="/tools/condition-decoder" class="rounded-3xl border border-line bg-card p-6 hover:border-oxblood">
+      <p class="text-sm uppercase tracking-[0.16em] text-gold">Condition Decoder</p>
+      <h2 class="mt-2 font-serif text-3xl">Read the shop tag before you buy.</h2>
+      <p class="mt-3 text-ink-soft">
+        Look up grades such as A, B, and ジャンク, plus phrases like 順反り, フレット残り7〜8割,
+        and 現状渡し. Search in Japanese, romaji, or English.
+      </p>
+    </a>
+  </section>
+
+  <div class="mt-12">
+    <NoticeBox />
+  </div>
+</BaseLayout>

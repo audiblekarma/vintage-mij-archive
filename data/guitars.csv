@@ -1,0 +1,12 @@
+id,management_id,brand,model,year_est,factory_est,category,finish,body_wood,neck_wood,pickups,weight_kg,sold_year,price_jpy_est,price_usd_est,condition_grade,condition_notes_en,image_folder,tags,status
+example-001,[Internal SKU e.g. a001],[Brand e.g. Tokai],[Model e.g. LS-80],[YYYY e.g. 1980],[Factory e.g. Fujigen / Terada / Matsumoku],[electric_guitar / bass / pedal],[Finish e.g. Sunburst],[Body e.g. Mahogany / Maple top],[Neck e.g. Mahogany / Rosewood],[Pickups e.g. Original PAF-style],[Weight e.g. 4.1],[YYYY],[JPY int e.g. 180000],[USD int e.g. 1200],[Grade e.g. B+ / Good],[Short English condition summary - no serial number],[Folder name under public/images/archive e.g. example-001],[Semicolon-separated e.g. mij;1980s;les-paul-style],[example_delete_before_publish]
+mij-001,a335,Greco,Mirage (Non-Catalog Shop Order),1978,,electric_guitar,,,,,3.8,,,,Used - Good,"Shop-order non-catalog Greco Mirage inspired by its sibling model (PS-10) with unique specs: mirror pickguard, mirror truss rod cover, and LP Custom-style block inlays (other specs appear based on the M-900). Approx. 70-80% fret life remaining; truss rod has room remaining. Minor scratches, tarnished hardware, and a few finish blemishes on the back; no major damage. Back cover of the 5th-string tuner is missing. Includes used soft case.",mij-001,mij;1970s;greco;mirage;shop-order;non-catalog,published
+mij-002,,,,,,,,,,,,,,,,,mij-002,,draft
+mij-003,,,,,,,,,,,,,,,,,mij-003,,draft
+mij-004,,,,,,,,,,,,,,,,,mij-004,,draft
+mij-005,,,,,,,,,,,,,,,,,mij-005,,draft
+mij-006,,,,,,,,,,,,,,,,,mij-006,,draft
+mij-007,,,,,,,,,,,,,,,,,mij-007,,draft
+mij-008,,,,,,,,,,,,,,,,,mij-008,,draft
+mij-009,,,,,,,,,,,,,,,,,mij-009,,draft
+mij-010,,,,,,,,,,,,,,,,,mij-010,,draft
