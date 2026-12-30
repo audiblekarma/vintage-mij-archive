@@ -28,6 +28,12 @@ const tools = [
     title: "EN→JA Search Launcher",
     body: "Turn an English MIJ brand or model into a Japanese search query, then open official Digimart, Ishibashi, and Ikebe result pages.",
   },
+  {
+    href: "/tools/serial-lookup",
+    eyebrow: "Estimated dating",
+    title: "Serial & Factory Lookup",
+    body: "Enter a serial prefix to estimate an era and likely factory for Fender Japan, Greco, Ibanez, Tokai, Aria Pro II, and Yamaha.",
+  },
 ];
 
 const jsonLd = {
@@ -42,7 +48,7 @@ const jsonLd = {
 
 <BaseLayout
   title="Traveler Tools"
-  description="Static tools for Tokyo guitar-shop visits and overseas MIJ buying: condition decoder, shop phrase screen, landed-cost calculator, and EN→JA search launcher."
+  description="Static tools for Tokyo guitar-shop visits and overseas MIJ buying: condition decoder, shop phrase screen, landed-cost calculator, EN→JA search launcher, and serial lookup."
   canonicalPath="/tools"
   jsonLd={jsonLd}
 >
@@ -51,8 +57,8 @@ const jsonLd = {
     <h1 class="mt-2 font-serif text-4xl sm:text-5xl">Practical tools for MIJ hunting</h1>
     <p class="mt-4 text-lg text-ink-soft">
       These pages run in your browser. They help you read a shop tag, speak with staff, estimate a
-      landed cost, and open official Japanese search results. They do not inspect guitars, check
-      stock, or buy anything for you.
+      landed cost, open official Japanese search results, and read a serial prefix. They do not
+      inspect guitars, check stock, or buy anything for you.
     </p>
   </div>
 

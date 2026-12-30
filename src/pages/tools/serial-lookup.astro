@@ -1,0 +1,242 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NoticeBox from "../../components/NoticeBox.astro";
+import { SITE } from "../../config/site";
+import { SERIAL_BRANDS, SERIAL_FAQS, SERIAL_REFERENCE_ROWS } from "../../data/serialLookup";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
+      { "@type": "ListItem", position: 2, name: "Tools", item: new URL("/tools", SITE.url).href },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Serial Lookup",
+        item: new URL("/tools/serial-lookup", SITE.url).href,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: SERIAL_FAQS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="MIJ Serial Number and Factory Lookup"
+  description="Estimate the era and likely factory of a Made-in-Japan guitar from a serial prefix. Fender Japan, Greco, Ibanez, Tokai, Aria Pro II, and Yamaha patterns, for reference only."
+  canonicalPath="/tools/serial-lookup"
+  jsonLd={jsonLd}
+>
+  <div class="max-w-3xl">
+    <p class="text-sm uppercase tracking-[0.18em] text-gold">Traveler tool</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl">MIJ serial and factory lookup</h1>
+    <p class="mt-4 text-lg text-ink-soft">
+      Choose a brand and enter only the serial prefix or pattern. The page estimates an era and a
+      likely factory from well-known Made-in-Japan dating conventions.
+    </p>
+  </div>
+
+  <div class="mt-8">
+    <NoticeBox title="Estimated / Reference Only">
+      <p>
+        MIJ serial systems have exceptions, transitional overlaps, and neck-plate swaps. A matching
+        prefix is not an authenticity appraisal, a factory certificate, or proof of originality.
+        Confirm the guitar with hardware, catalogs, and the instrument itself.
+      </p>
+    </NoticeBox>
+  </div>
+
+  <section class="mt-10 rounded-3xl border border-line bg-card p-4 sm:p-6">
+    <form id="serial-form" class="grid gap-4">
+      <label class="block text-sm">
+        <span class="mb-1 block text-ink-soft">Brand</span>
+        <select id="serial-brand" class="w-full rounded-xl border border-line bg-paper px-3 py-3">
+          {SERIAL_BRANDS.map((brand) => <option value={brand.id}>{brand.label}</option>)}
+        </select>
+      </label>
+
+      <label id="fender-marking-wrap" class="block text-sm">
+        <span class="mb-1 block text-ink-soft">Country-of-origin marking</span>
+        <select id="fender-marking" class="w-full rounded-xl border border-line bg-paper px-3 py-3">
+          <option value="unknown">Not sure / not visible</option>
+          <option value="mij">Made in Japan</option>
+          <option value="cij">Crafted in Japan</option>
+        </select>
+      </label>
+
+      <label id="yamaha-kind-wrap" class="hidden text-sm">
+        <span class="mb-1 block text-ink-soft">Yamaha instrument type</span>
+        <select id="yamaha-kind" class="w-full rounded-xl border border-line bg-paper px-3 py-3">
+          <option value="unknown">Not sure</option>
+          <option value="electric">Electric, archtop, or bass</option>
+          <option value="acoustic">Acoustic or classical</option>
+        </select>
+      </label>
+
+      <label class="block text-sm">
+        <span class="mb-1 block text-ink-soft">Serial prefix or pattern</span>
+        <input
+          id="serial-input"
+          type="text"
+          inputmode="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="JV, H80, 801, JD18, or LH"
+          class="w-full rounded-xl border border-line bg-paper px-3 py-3"
+        />
+      </label>
+
+      <p class="rounded-2xl bg-paper px-4 py-3 text-sm text-ink-soft">
+        Enter only the prefix/pattern — nothing is sent to any server; runs 100% in your browser.
+      </p>
+
+      <button type="submit" class="rounded-full bg-ink px-5 py-3 text-sm font-medium text-paper hover:bg-oxblood">
+        Estimate era and factory
+      </button>
+    </form>
+
+    <div id="serial-result" class="mt-6 hidden" aria-live="polite"></div>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="font-serif text-3xl">Major MIJ serial prefixes</h2>
+    <p class="mt-3 max-w-3xl text-ink-soft">
+      This table is a scanning aid for the patterns above. Years overlap, and a prefix does not
+      prove the factory by itself.
+    </p>
+    <div class="mt-5 overflow-x-auto rounded-3xl border border-line bg-card">
+      <table class="min-w-full text-left text-sm">
+        <thead class="bg-paper text-ink-soft">
+          <tr>
+            <th class="px-4 py-3 font-medium">Brand</th>
+            <th class="px-4 py-3 font-medium">Pattern</th>
+            <th class="px-4 py-3 font-medium">Estimated era</th>
+            <th class="px-4 py-3 font-medium">Likely factory</th>
+            <th class="px-4 py-3 font-medium">Marking</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            SERIAL_REFERENCE_ROWS.map((row) => (
+              <tr class="border-t border-line">
+                <td class="px-4 py-3 align-top">{row.brand}</td>
+                <td class="px-4 py-3 align-top font-medium">{row.pattern}</td>
+                <td class="px-4 py-3 align-top">{row.era}</td>
+                <td class="px-4 py-3 align-top">{row.factory}</td>
+                <td class="px-4 py-3 align-top">{row.marking}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-12 max-w-3xl">
+    <h2 class="font-serif text-3xl">Lookup FAQ</h2>
+    <div class="mt-4 space-y-4">
+      {
+        SERIAL_FAQS.map((item) => (
+          <article class="rounded-2xl border border-line bg-card p-5">
+            <h3 class="font-medium">{item.question}</h3>
+            <p class="mt-2 text-ink-soft">{item.answer}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import {
+    decodeSerial,
+    type FenderMarking,
+    type SerialBrand,
+    type YamahaKind,
+  } from "../../data/serialLookup";
+
+  const form = document.querySelector<HTMLFormElement>("#serial-form");
+  const brandSelect = document.querySelector<HTMLSelectElement>("#serial-brand");
+  const markingWrap = document.querySelector("#fender-marking-wrap");
+  const markingSelect = document.querySelector<HTMLSelectElement>("#fender-marking");
+  const yamahaWrap = document.querySelector("#yamaha-kind-wrap");
+  const yamahaSelect = document.querySelector<HTMLSelectElement>("#yamaha-kind");
+  const input = document.querySelector<HTMLInputElement>("#serial-input");
+  const resultEl = document.querySelector("#serial-result");
+
+  function syncBrandFields() {
+    const brand = brandSelect?.value;
+    markingWrap?.classList.toggle("hidden", brand !== "fender");
+    yamahaWrap?.classList.toggle("hidden", brand !== "yamaha");
+  }
+
+  function renderResult() {
+    if (!resultEl || !brandSelect || !input) return;
+    const brand = brandSelect.value as SerialBrand;
+    const result = decodeSerial(brand, input.value, {
+      fenderMarking: (markingSelect?.value ?? "unknown") as FenderMarking,
+      yamahaKind: (yamahaSelect?.value ?? "unknown") as YamahaKind,
+    });
+
+    if (!result.normalized) {
+      resultEl.classList.add("hidden");
+      resultEl.innerHTML = "";
+      return;
+    }
+
+    resultEl.classList.remove("hidden");
+
+    if (result.unmatched) {
+      resultEl.innerHTML = `
+        <div class="rounded-2xl border border-line bg-paper px-4 py-4">
+          <p class="font-medium">No matching pattern for ${result.normalized}</p>
+          <p class="mt-2 text-sm text-ink-soft">
+            Try a shorter prefix, check the brand, and read the reference table below.
+            An unmatched prefix is not evidence that a guitar is fake or original.
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    resultEl.innerHTML = result.readings
+      .map(
+        (item) => `
+          <article class="rounded-2xl border border-line bg-paper px-4 py-4 ${result.readings.length > 1 ? "mb-3" : ""}">
+            <p class="text-xs uppercase tracking-[0.16em] text-gold">Estimated / Reference Only</p>
+            <h2 class="mt-2 font-serif text-2xl">${item.era}</h2>
+            <p class="mt-2 text-sm"><span class="text-ink-soft">Pattern:</span> ${item.pattern}</p>
+            <p class="mt-1 text-sm"><span class="text-ink-soft">Likely factory:</span> ${item.factory}</p>
+            <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-soft">
+              ${item.notes.map((note) => `<li>${note}</li>`).join("")}
+            </ul>
+          </article>
+        `,
+      )
+      .join("");
+  }
+
+  brandSelect?.addEventListener("change", () => {
+    syncBrandFields();
+    renderResult();
+  });
+  markingSelect?.addEventListener("change", renderResult);
+  yamahaSelect?.addEventListener("change", renderResult);
+  input?.addEventListener("input", renderResult);
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    renderResult();
+  });
+
+  syncBrandFields();
+</script>
