@@ -59,6 +59,20 @@ function isBassCategory(category: string): boolean {
 }
 
 function appendInstrumentSuffix(query: string, category: string): string {
+  const normalized = category.trim().toLowerCase();
+
+  if (normalized === "effects pedal") {
+    return containsTerm(query, "pedal") ? query : normalizeSpaces(`${query} pedal`);
+  }
+
+  if (normalized === "tape echo" || normalized === "synth / rhythm") {
+    return query;
+  }
+
+  if (normalized === "vintage amp") {
+    return containsTerm(query, "amp") ? query : normalizeSpaces(`${query} amp`);
+  }
+
   if (isBassCategory(category)) {
     return containsTerm(query, "bass") ? query : normalizeSpaces(`${query} bass`);
   }

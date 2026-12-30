@@ -21,7 +21,7 @@ const facts = [
   guitar.factoryEst ? { label: "Estimated factory", value: guitar.factoryEst } : null,
   guitar.priceJpyEst ? { label: "Estimated JPY", value: formatJpy(guitar.priceJpyEst) } : null,
   guitar.priceUsdEst ? { label: "Estimated USD", value: formatUsd(guitar.priceUsdEst) } : null,
-  { label: "Condition grade", value: guitar.conditionGrade || "See notes" },
+  guitar.conditionGrade ? { label: "Condition grade", value: guitar.conditionGrade } : null,
 ].filter((fact): fact is { label: string; value: string } => fact !== null);
 ---
 
@@ -52,7 +52,7 @@ const facts = [
   </a>
   <div class="flex flex-1 flex-col gap-3 p-5">
     <div>
-      <p class="text-xs uppercase tracking-[0.16em] text-gold">{guitar.category || "Archive guitar"}</p>
+      <p class="text-xs uppercase tracking-[0.16em] text-gold">{guitar.category || "Archive entry"}</p>
       <h2 class="mt-1 font-serif text-2xl leading-tight">
         <a href={`/archive/${guitar.id}`} class="hover:text-oxblood">{title}</a>
       </h2>

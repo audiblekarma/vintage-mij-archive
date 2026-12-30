@@ -215,11 +215,32 @@ export function guitarTitle(guitar: Guitar): string {
   return [guitar.brand, guitar.model].filter(Boolean).join(" ");
 }
 
+const GUITAR_CATEGORIES = new Set(["electric_guitar", "acoustic_guitar", "electric_bass"]);
+
+export function isGuitarArchiveCategory(category: string): boolean {
+  return GUITAR_CATEGORIES.has(category.trim());
+}
+
+export function archiveItemNoun(guitar: Guitar): string {
+  if (isGuitarArchiveCategory(guitar.category)) return "MIJ vintage guitar";
+  if (guitar.category === "Effects Pedal") return "MIJ vintage effects pedal";
+  if (guitar.category === "Tape Echo") return "MIJ vintage tape echo";
+  if (guitar.category === "Vintage Amp") return "MIJ vintage amp";
+  if (guitar.category === "Synth / Rhythm") return "MIJ vintage synth or rhythm machine";
+  if (guitar.category === "Other String") return "MIJ vintage string instrument";
+  return "MIJ vintage instrument";
+}
+
 export function guitarAlt(guitar: Guitar, photoNumber: number): string {
-  const year = guitar.yearEst || "Unknown year";
-  const name = guitarTitle(guitar) || "MIJ guitar";
+  const name = guitarTitle(guitar) || archiveItemNoun(guitar);
   const finish = guitar.finish ? ` ${guitar.finish}` : "";
-  return `${year} ${name} MIJ vintage guitar${finish} photo ${photoNumber}`;
+  const noun = archiveItemNoun(guitar);
+  if (isGuitarArchiveCategory(guitar.category)) {
+    const year = guitar.yearEst || "Unknown year";
+    return `${year} ${name} ${noun}${finish} photo ${photoNumber}`;
+  }
+  const year = guitar.yearEst ? `${guitar.yearEst} ` : "";
+  return `${year}${name} ${noun}${finish} photo ${photoNumber}`;
 }
 
 export function guitarSearchBlob(guitar: Guitar): string {

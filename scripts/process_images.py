@@ -19,6 +19,7 @@ Requirements:
 Usage:
   python3 scripts/process_images.py
   python3 scripts/process_images.py --watermark "VINTAGE MIJ ARCHIVE"
+  python3 scripts/process_images.py --only fx-001,fx-002
   python3 scripts/process_images.py --dry-run
 """
 
@@ -71,6 +72,17 @@ def resize_max_width(img: Image.Image, max_width: int) -> Image.Image:
         return img
     new_h = max(1, round(h * (max_width / w)))
     return img.resize((max_width, new_h), Image.Resampling.LANCZOS)
+
+
+def make_square_lead_thumb(img: Image.Image, size: int = 600, pad: int = 36) -> Image.Image:
+    """Fit one front photo onto a square white canvas for effector archive cards."""
+    canvas = Image.new("RGB", (size, size), (255, 255, 255))
+    inner = max(1, size - pad * 2)
+    fitted = ImageOps.contain(img, (inner, inner), Image.Resampling.LANCZOS)
+    x = (size - fitted.size[0]) // 2
+    y = (size - fitted.size[1]) // 2
+    canvas.paste(fitted, (x, y))
+    return canvas
 
 
 def _tracked_text_size(
@@ -211,10 +223,12 @@ def strip_metadata_and_convert(img: Image.Image) -> Image.Image:
     return clean
 
 
-def iter_guitar_folders(input_dir: Path) -> Iterable[Path]:
-    """Yield sorted subdirectories (each representing one guitar ID)."""
+def iter_guitar_folders(input_dir: Path, only: set[str] | None = None) -> Iterable[Path]:
+    """Yield sorted subdirectories (each representing one archive ID)."""
     for entry in sorted(input_dir.iterdir()):
         if entry.is_dir() and not entry.name.startswith("."):
+            if only is not None and entry.name not in only:
+                continue
             yield entry
 
 
@@ -263,7 +277,10 @@ def process_guitar_folder(
 
             # Grid thumbnail (only on first image, or all if desired)
             if idx == 1 and thumb_width > 0:
-                thumb_img = resize_max_width(clean_img, thumb_width)
+                if folder.name.startswith("fx-"):
+                    thumb_img = make_square_lead_thumb(clean_img, size=thumb_width)
+                else:
+                    thumb_img = resize_max_width(clean_img, thumb_width)
                 thumb_img = apply_watermark(thumb_img, watermark, folder_id=folder.name)
                 thumb_img.save(out_thumb, format="WEBP", quality=max(70, quality - 4), method=6)
 
@@ -319,6 +336,12 @@ def parse_args() -> argparse.Namespace:
         help="WebP quality 1-100 (default: 82)",
     )
     parser.add_argument(
+        "--only",
+        type=str,
+        default="",
+        help="Comma-separated folder IDs to process (example: fx-001,fx-002). Default: all folders.",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Preview planned outputs without writing files",
@@ -334,10 +357,11 @@ def main() -> None:
         print("Make sure your external drive (HDD) is connected.", file=sys.stderr)
         sys.exit(1)
 
-    folders = list(iter_guitar_folders(args.input))
+    only = {item.strip() for item in args.only.split(",") if item.strip()} or None
+    folders = list(iter_guitar_folders(args.input, only=only))
     if not folders:
-        print(f"No guitar subfolders found in {args.input}")
-        print("Create subfolders matching guitars.csv IDs (e.g. mij-001/, mij-002/) and add blurred photos.")
+        print(f"No matching subfolders found in {args.input}")
+        print("Create subfolders matching archive IDs (e.g. mij-001/, fx-001/) and add blurred photos.")
         sys.exit(0)
 
     total_processed = 0

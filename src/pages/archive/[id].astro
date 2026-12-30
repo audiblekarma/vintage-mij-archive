@@ -3,12 +3,14 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import NoticeBox from "../../components/NoticeBox.astro";
 import { SITE } from "../../config/site";
 import {
+  archiveItemNoun,
   formatJpy,
   formatUsd,
   formatWeightKg,
   getGuitarById,
   guitarAlt,
   guitarTitle,
+  isGuitarArchiveCategory,
   loadPublishedGuitars,
 } from "../../lib/guitars";
 import {
@@ -36,6 +38,31 @@ const specEntries = Object.entries(guitar.specs);
 const mainImage = guitar.images[0];
 const showYouTubeSearch = shouldShowYouTubeSearch(guitar.id);
 const youtubeSearchUrl = showYouTubeSearch ? buildYouTubeSearchUrl(guitar) : "";
+const isGuitarEntry = isGuitarArchiveCategory(guitar.category);
+const itemNoun = archiveItemNoun(guitar);
+
+type SpecRow = { label: string; value: string };
+const listedSpecRows: SpecRow[] = [
+  guitar.brand ? { label: "Brand", value: guitar.brand } : null,
+  guitar.model ? { label: "Model", value: guitar.model } : null,
+  guitar.yearEst ? { label: "Estimated year", value: guitar.yearEst } : null,
+  guitar.factoryEst ? { label: "Estimated factory", value: guitar.factoryEst } : null,
+  guitar.category ? { label: "Category", value: guitar.category } : null,
+  guitar.finish ? { label: "Finish", value: guitar.finish } : null,
+  guitar.bodyWood ? { label: "Body wood", value: guitar.bodyWood } : null,
+  guitar.neckWood ? { label: "Neck wood", value: guitar.neckWood } : null,
+  guitar.pickups ? { label: "Pickups", value: guitar.pickups } : null,
+  guitar.weightKg ? { label: "Weight", value: formatWeightKg(guitar.weightKg) } : null,
+  guitar.soldYear ? { label: "Sold year", value: guitar.soldYear } : null,
+  guitar.priceJpyEst
+    ? { label: "Estimated JPY", value: `${formatJpy(guitar.priceJpyEst)} · Historical Reference` }
+    : null,
+  guitar.priceUsdEst
+    ? { label: "Estimated USD", value: `${formatUsd(guitar.priceUsdEst)} · Historical Reference` }
+    : null,
+  guitar.conditionGrade ? { label: "Condition grade", value: guitar.conditionGrade } : null,
+  ...specEntries.map(([key, value]) => ({ label: key, value })),
+].filter((row): row is SpecRow => row !== null);
 
 const jsonLd = [
   {
@@ -60,7 +87,7 @@ const jsonLd = [
       category: guitar.category || undefined,
       description:
         guitar.conditionNotesEn ||
-        "Previously sold Made-in-Japan vintage guitar documented for historical reference.",
+        `Previously sold Made-in-Japan ${itemNoun.replace(/^MIJ vintage /, "")} documented for historical reference.`,
       image: guitar.images.map((image) => new URL(image.src, SITE.url).href),
     },
   },
@@ -134,7 +161,7 @@ const jsonLd = [
 
     <section class="space-y-6 lg:col-span-6">
       <div>
-        <p class="text-sm uppercase tracking-[0.18em] text-gold">{guitar.category || "Archive guitar"}</p>
+        <p class="text-sm uppercase tracking-[0.18em] text-gold">{guitar.category || "Archive entry"}</p>
         <h1 class="mt-2 font-serif text-4xl sm:text-5xl">{title}</h1>
         <p class="mt-4 inline-flex rounded-full bg-ink px-4 py-2 text-sm text-paper">
           Sold archive · not currently for sale
@@ -153,69 +180,80 @@ const jsonLd = [
         <h2 class="font-serif text-3xl">Specifications</h2>
         <table class="mt-4 w-full overflow-hidden rounded-2xl border border-line bg-card text-sm">
           <tbody>
-            <tr class="border-b border-line">
-              <th class="w-48 bg-paper px-4 py-3 text-left font-medium text-ink-soft">Brand</th>
-              <td class="px-4 py-3">{guitar.brand || "Unlisted"}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Model</th>
-              <td class="px-4 py-3">{guitar.model || "Unlisted"}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Estimated year</th>
-              <td class="px-4 py-3">{guitar.yearEst || "Unlisted"}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Estimated factory</th>
-              <td class="px-4 py-3">{guitar.factoryEst || "Unlisted"}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Category</th>
-              <td class="px-4 py-3">{guitar.category || "Unlisted"}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Finish</th>
-              <td class="px-4 py-3">{guitar.finish || "Unlisted"}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Body wood</th>
-              <td class="px-4 py-3">{guitar.bodyWood || "Unlisted"}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Neck wood</th>
-              <td class="px-4 py-3">{guitar.neckWood || "Unlisted"}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Pickups</th>
-              <td class="px-4 py-3">{guitar.pickups || "Unlisted"}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Weight</th>
-              <td class="px-4 py-3">{formatWeightKg(guitar.weightKg)}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Sold year</th>
-              <td class="px-4 py-3">{guitar.soldYear || "Unlisted"}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Estimated JPY</th>
-              <td class="px-4 py-3">{formatJpy(guitar.priceJpyEst)} · Historical Reference</td>
-            </tr>
-            <tr class="border-b border-line">
-              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Estimated USD</th>
-              <td class="px-4 py-3">{formatUsd(guitar.priceUsdEst)} · Historical Reference</td>
-            </tr>
-            <tr class="border-b border-line">
-              <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Condition grade</th>
-              <td class="px-4 py-3">{guitar.conditionGrade || "See notes"}</td>
-            </tr>
             {
-              specEntries.map(([key, value]) => (
-                <tr class="border-b border-line last:border-b-0">
-                  <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">{key}</th>
-                  <td class="px-4 py-3">{value}</td>
-                </tr>
-              ))
+              isGuitarEntry ? (
+                <>
+                  <tr class="border-b border-line">
+                    <th class="w-48 bg-paper px-4 py-3 text-left font-medium text-ink-soft">Brand</th>
+                    <td class="px-4 py-3">{guitar.brand || "Unlisted"}</td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Model</th>
+                    <td class="px-4 py-3">{guitar.model || "Unlisted"}</td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Estimated year</th>
+                    <td class="px-4 py-3">{guitar.yearEst || "Unlisted"}</td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Estimated factory</th>
+                    <td class="px-4 py-3">{guitar.factoryEst || "Unlisted"}</td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Category</th>
+                    <td class="px-4 py-3">{guitar.category || "Unlisted"}</td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Finish</th>
+                    <td class="px-4 py-3">{guitar.finish || "Unlisted"}</td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Body wood</th>
+                    <td class="px-4 py-3">{guitar.bodyWood || "Unlisted"}</td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Neck wood</th>
+                    <td class="px-4 py-3">{guitar.neckWood || "Unlisted"}</td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Pickups</th>
+                    <td class="px-4 py-3">{guitar.pickups || "Unlisted"}</td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Weight</th>
+                    <td class="px-4 py-3">{formatWeightKg(guitar.weightKg)}</td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Sold year</th>
+                    <td class="px-4 py-3">{guitar.soldYear || "Unlisted"}</td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Estimated JPY</th>
+                    <td class="px-4 py-3">{formatJpy(guitar.priceJpyEst)} · Historical Reference</td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Estimated USD</th>
+                    <td class="px-4 py-3">{formatUsd(guitar.priceUsdEst)} · Historical Reference</td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">Condition grade</th>
+                    <td class="px-4 py-3">{guitar.conditionGrade || "See notes"}</td>
+                  </tr>
+                  {specEntries.map(([key, value]) => (
+                    <tr class="border-b border-line last:border-b-0">
+                      <th class="bg-paper px-4 py-3 text-left font-medium text-ink-soft">{key}</th>
+                      <td class="px-4 py-3">{value}</td>
+                    </tr>
+                  ))}
+                </>
+              ) : (
+                listedSpecRows.map((row, index) => (
+                  <tr class:list={["border-b border-line", index === listedSpecRows.length - 1 && "last:border-b-0"]}>
+                    <th class="w-48 bg-paper px-4 py-3 text-left font-medium text-ink-soft">{row.label}</th>
+                    <td class="px-4 py-3">{row.value}</td>
+                  </tr>
+                ))
+              )
             }
           </tbody>
         </table>

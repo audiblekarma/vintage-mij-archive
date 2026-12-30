@@ -7,7 +7,17 @@ import { loadPublishedGuitars, uniqueSorted } from "../../lib/guitars";
 
 const guitars = loadPublishedGuitars();
 const brands = uniqueSorted(guitars.map((guitar) => guitar.brand));
-const categories = uniqueSorted(guitars.map((guitar) => guitar.category));
+const ARCHIVE_FILTER_CATEGORIES = [
+  "Effects Pedal",
+  "Tape Echo",
+  "Vintage Amp",
+  "Synth / Rhythm",
+  "Other String",
+];
+const categories = uniqueSorted([
+  ...guitars.map((guitar) => guitar.category),
+  ...ARCHIVE_FILTER_CATEGORIES,
+]);
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -21,16 +31,16 @@ const jsonLd = {
 
 <BaseLayout
   title="Sold Archive"
-  description="Browse previously sold Made-in-Japan vintage guitars with original photos, estimated years, estimated factories, and historical reference prices."
+  description="Browse previously sold Made-in-Japan vintage guitars, effects pedals, and tape echoes with original photos, estimated years, estimated factories, and historical reference prices."
   canonicalPath="/archive"
   jsonLd={jsonLd}
 >
   <div class="max-w-3xl">
     <p class="text-sm uppercase tracking-[0.18em] text-gold">Sold Archive</p>
-    <h1 class="mt-2 font-serif text-4xl sm:text-5xl">Previously sold MIJ guitars</h1>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl">Previously sold MIJ instruments</h1>
     <p class="mt-4 text-lg text-ink-soft">
-      These pages document instruments a former seller actually handled. Photos are original.
-      Years, factories, and prices are estimated historical references, not current listings.
+      These pages document guitars, effects pedals, and tape echoes a former seller actually handled.
+      Photos are original. Years, factories, and prices are estimated historical references, not current listings.
     </p>
   </div>
 
