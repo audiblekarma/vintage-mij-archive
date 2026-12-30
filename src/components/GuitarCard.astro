@@ -1,6 +1,13 @@
 ---
 import type { Guitar } from "../lib/guitars";
-import { formatJpy, formatUsd, guitarAlt, guitarSearchBlob, guitarTitle } from "../lib/guitars";
+import {
+  formatJpy,
+  formatUsd,
+  formatWeightKg,
+  guitarAlt,
+  guitarSearchBlob,
+  guitarTitle,
+} from "../lib/guitars";
 
 interface Props {
   guitar: Guitar;
@@ -8,6 +15,14 @@ interface Props {
 
 const { guitar } = Astro.props;
 const title = guitarTitle(guitar);
+const facts = [
+  guitar.yearEst ? { label: "Estimated year", value: guitar.yearEst } : null,
+  guitar.weightKg ? { label: "Weight", value: formatWeightKg(guitar.weightKg) } : null,
+  guitar.factoryEst ? { label: "Estimated factory", value: guitar.factoryEst } : null,
+  guitar.priceJpyEst ? { label: "Estimated JPY", value: formatJpy(guitar.priceJpyEst) } : null,
+  guitar.priceUsdEst ? { label: "Estimated USD", value: formatUsd(guitar.priceUsdEst) } : null,
+  { label: "Condition grade", value: guitar.conditionGrade || "See notes" },
+].filter((fact): fact is { label: string; value: string } => fact !== null);
 ---
 
 <article
@@ -42,27 +57,15 @@ const title = guitarTitle(guitar);
         <a href={`/archive/${guitar.id}`} class="hover:text-oxblood">{title}</a>
       </h2>
     </div>
-    <dl class="grid grid-cols-2 gap-3 text-sm">
-      <div>
-        <dt class="text-ink-soft">Estimated year</dt>
-        <dd class="font-medium">{guitar.yearEst || "Estimated / unlisted"}</dd>
-      </div>
-      <div>
-        <dt class="text-ink-soft">Estimated factory</dt>
-        <dd class="font-medium">{guitar.factoryEst || "Estimated / unlisted"}</dd>
-      </div>
-      <div>
-        <dt class="text-ink-soft">Estimated JPY</dt>
-        <dd class="font-medium">{formatJpy(guitar.priceJpyEst)}</dd>
-      </div>
-      <div>
-        <dt class="text-ink-soft">Estimated USD</dt>
-        <dd class="font-medium">{formatUsd(guitar.priceUsdEst)}</dd>
-      </div>
+    <dl class="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+      {
+        facts.map((fact) => (
+          <div>
+            <dt class="text-ink-soft">{fact.label}</dt>
+            <dd class="font-medium">{fact.value}</dd>
+          </div>
+        ))
+      }
     </dl>
-    <p class="mt-auto text-sm">
-      <span class="text-ink-soft">Condition grade:</span>{" "}
-      <span class="font-medium">{guitar.conditionGrade || "See notes"}</span>
-    </p>
   </div>
 </article>

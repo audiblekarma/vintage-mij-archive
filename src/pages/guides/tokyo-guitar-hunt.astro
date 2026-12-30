@@ -1,0 +1,286 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NoticeBox from "../../components/NoticeBox.astro";
+import { SITE } from "../../config/site";
+
+const faqs = [
+  {
+    question: "Can I cover Ochanomizu, Shibuya, and Shinjuku in one day?",
+    answer:
+      "You can walk the three areas in one day, but playing several guitars in each district takes time. If you want to try instruments carefully, choose two areas and leave the third for another day.",
+  },
+  {
+    question: "Do Tokyo guitar shops close on Wednesdays?",
+    answer:
+      "Some independent shops close on Wednesday. Larger stores often stay open, but hours change. Check the shop’s own notice the day before you travel across town.",
+  },
+  {
+    question: "How does Japan’s tax-free refund work after 1 November 2026?",
+    answer:
+      "At participating shops you pay the tax-inclusive price. Purchases of ¥5,000 or more, tax excluded, per store per day can qualify. Before baggage check-in, complete customs confirmation at the airport, then claim the refund through the shop’s refund method. Always verify the current official rules before you travel.",
+  },
+  {
+    question: "Should I carry a guitar on the plane or check it?",
+    answer:
+      "Airline rules differ. A hard case is the safer choice for checked baggage. Carry-on depends on the airline’s size, weight, and cabin space. Confirm the current policy with your airline before you buy.",
+  },
+  {
+    question: "What if a vintage guitar has Brazilian rosewood?",
+    answer:
+      "Brazilian rosewood, also called Jacaranda, is a CITES-listed wood. Ask the shop which woods are on the fingerboard, back, and sides, and confirm permit rules with the relevant authorities before you fly or ship the instrument.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Tokyo Guitar Hunt",
+        item: new URL("/guides/tokyo-guitar-hunt", SITE.url).href,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Tokyo 1-Day Guitar Hunt Planner"
+  description="A practical English guide to hunting Made-in-Japan vintage guitars in Ochanomizu, Shibuya, and Shinjuku, with tax-free, airline, Wednesday-closure, and CITES notes."
+  canonicalPath="/guides/tokyo-guitar-hunt"
+  jsonLd={jsonLd}
+>
+  <article class="max-w-3xl">
+    <p class="text-sm uppercase tracking-[0.18em] text-gold">Traveler guide</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl">Tokyo 1-day guitar hunt</h1>
+    <p class="mt-4 text-lg text-ink-soft">
+      A walking plan for Ochanomizu, Shibuya, and Shinjuku, plus a short note on suburban Hard Off
+      and 2nd Street hunting. Use it to pace the day, then confirm hours, tax-free rules, airline
+      limits, and CITES requirements with the official sources before you travel.
+    </p>
+  </article>
+
+  <div class="mt-8 max-w-3xl">
+    <NoticeBox title="Reference guide / Verify before you travel">
+      <p>
+        Shop hours, stock, tax-free procedure, airline rules, and CITES requirements change. This
+        page is a planning aid, not a shop recommendation, appraisal, or official ruling.
+        {SITE.affiliationNote}.
+      </p>
+    </NoticeBox>
+  </div>
+
+  <nav aria-label="Guide sections" class="mt-8 flex max-w-3xl flex-wrap gap-2 text-sm">
+    <a href="#ochanomizu" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Ochanomizu</a>
+    <a href="#shibuya" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Shibuya</a>
+    <a href="#shinjuku" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Shinjuku</a>
+    <a href="#suburban" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Suburban hunt</a>
+    <a href="#traps" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Practical traps</a>
+  </nav>
+
+  <section class="mt-12 max-w-3xl">
+    <h2 class="font-serif text-3xl">A workable one-day pace</h2>
+    <p class="mt-4 text-ink-soft">
+      Start in Ochanomizu while the morning is still quiet, move to Shibuya after lunch, and finish
+      in Shinjuku if you still have energy. Trains connect the three areas, but each shop visit can
+      take longer than the map suggests once you ask to play a guitar, read a Japanese tag, and
+      check the case.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      If this is your first day in Tokyo, treat the route as a survey. Note the instruments you
+      want to revisit, then return the next day with the
+      <a href="/tools/condition-decoder" class="text-ink underline underline-offset-4">condition decoder</a>
+      and
+      <a href="/tools/shop-phrases" class="text-ink underline underline-offset-4">shop phrase screen</a>
+      open on your phone.
+    </p>
+  </section>
+
+  <section id="ochanomizu" class="mt-12 max-w-3xl scroll-mt-8">
+    <p class="text-sm uppercase tracking-[0.16em] text-gold">Morning</p>
+    <h2 class="mt-2 font-serif text-3xl">Ochanomizu: Meidai-dori and Guitar Street</h2>
+    <p class="mt-4 text-ink-soft">
+      Ochanomizu is the densest place to start. From JR Ochanomizu Station, the Ochanomizubashi
+      exit opens onto Meidai-dori, the street widely known as Guitar Street. Instrument shops line
+      the avenue through Kanda Surugadai, with more shops on the side streets. The Chiyoda tourism
+      association describes the district as a cluster of roughly fifty musical-instrument shops,
+      from general stores to specialist rooms.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Walk the full length toward Yasukuni-dori rather than stopping at the first window. Used,
+      vintage, and new stock sit close together, so you can compare condition and asking prices
+      without crossing the city. Ask before you lift a guitar from a stand, and use the phrase
+      screen if you want to try an instrument, check a hard case, or ask whether a guitar is made
+      in Japan.
+    </p>
+  </section>
+
+  <section id="shibuya" class="mt-12 max-w-3xl scroll-mt-8">
+    <p class="text-sm uppercase tracking-[0.16em] text-gold">Afternoon</p>
+    <h2 class="mt-2 font-serif text-3xl">Shibuya</h2>
+    <p class="mt-4 text-ink-soft">
+      Shibuya is a compact second stop after Ochanomizu. The guitar shops sit among a busy station
+      district, so leave extra time for the walk from the train and for crowded sidewalks. This is
+      a good area to slow down: play the instruments that still interest you, and read the shop tag
+      before you decide whether a guitar is worth a second visit.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Keep the
+      <a href="/tools/condition-decoder" class="text-ink underline underline-offset-4">condition decoder</a>
+      nearby for phrases such as 現状渡し, トラスロッド限界, and fret-life notes. Shop grades are
+      not standardized, so the tag is a starting point for inspection.
+    </p>
+  </section>
+
+  <section id="shinjuku" class="mt-12 max-w-3xl scroll-mt-8">
+    <p class="text-sm uppercase tracking-[0.16em] text-gold">Late afternoon</p>
+    <h2 class="mt-2 font-serif text-3xl">Shinjuku</h2>
+    <p class="mt-4 text-ink-soft">
+      Shinjuku works as the last city stop if you still want another look at used and vintage
+      stock. The station area is large, and shops are not all on one short street, so pick a
+      smaller loop instead of trying to cover every floor and side street before closing time.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      If a guitar looks promising, check weight, case, and travel plans before you pay. The
+      <a href="/tools/landed-cost" class="text-ink underline underline-offset-4">landed cost calculator</a>
+      can help if you later buy from Japan through a proxy, and the
+      <a href="/archive" class="text-ink underline underline-offset-4">sold archive</a>
+      shows original photos of instruments a former seller actually handled.
+    </p>
+  </section>
+
+  <section id="suburban" class="mt-12 max-w-3xl scroll-mt-8">
+    <p class="text-sm uppercase tracking-[0.16em] text-gold">Separate outing</p>
+    <h2 class="mt-2 font-serif text-3xl">Hard Off and 2nd Street suburban hunting</h2>
+    <p class="mt-4 text-ink-soft">
+      Hard Off and 2nd Street are recycle shops, often outside the central guitar districts. They
+      can turn up ordinary used instruments and the occasional surprise, but stock changes quickly
+      and staff are not always guitar specialists. Treat these visits as a separate half-day, not
+      as a fourth stop squeezed into the Ochanomizu–Shibuya–Shinjuku route.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Inspect more carefully than you would in a specialist shop. Check the neck, frets, tuners,
+      electronics, and case yourself. A low recycle-shop price does not replace a setup, a repair,
+      or a hard case for the flight home. The
+      <a href="/tools/search-launcher" class="text-ink underline underline-offset-4">EN→JA search launcher</a>
+      is more useful when you already know the brand or model you want to compare against specialist
+      listings.
+    </p>
+  </section>
+
+  <section id="traps" class="mt-12 max-w-3xl scroll-mt-8">
+    <h2 class="font-serif text-3xl">Practical traps to plan around</h2>
+
+    <div class="mt-6 space-y-5">
+      <section class="rounded-3xl border border-line bg-card p-5">
+        <h3 class="font-serif text-2xl">Wednesday closures</h3>
+        <p class="mt-3 text-ink-soft">
+          Some independent shops close on Wednesday. A locked door after a cross-town train ride is
+          the usual trap. Larger stores often keep regular hours, but that is not a rule. Check
+          each shop’s own notice the day before, especially if Wednesday is your only free day.
+        </p>
+      </section>
+
+      <section class="rounded-3xl border border-line bg-card p-5">
+        <h3 class="font-serif text-2xl">Tax-free refund from 1 November 2026</h3>
+        <p class="mt-3 text-ink-soft">
+          Japan’s tax-free shopping system moved to a refund method for purchases on or after
+          1 November 2026. At a participating shop you pay the tax-inclusive price. Purchases
+          totaling ¥5,000 or more, tax excluded, per store per day can qualify. You must take the
+          goods out of Japan.
+        </p>
+        <p class="mt-3 text-ink-soft">
+          At departure, complete customs confirmation before baggage check-in. Japan Customs says
+          you need the tax-free goods with you, and you cannot finish the kiosk procedure after the
+          bag has been checked. A green result completes the customs step; a red result means the
+          goods are inspected. The refund itself is handled after that confirmation. Arrive early,
+          and verify the current procedure with Japan Customs, the National Tax Agency, and the
+          shop before you buy.
+        </p>
+      </section>
+
+      <section class="rounded-3xl border border-line bg-card p-5">
+        <h3 class="font-serif text-2xl">Carry-on or checked hard case</h3>
+        <p class="mt-3 text-ink-soft">
+          Ask the shop whether a hard case is included before you plan the flight. A soft case is
+          fine for walking between shops and weak protection in an aircraft hold. If you check a
+          guitar, a hard case is the safer choice, and you should still confirm the airline’s
+          musical-instrument rules.
+        </p>
+        <p class="mt-3 text-ink-soft">
+          Carry-on depends on the airline, the aircraft, and the day’s cabin space. Do not assume a
+          full-size guitar will fit overhead. If the guitar is also a tax-free purchase, remember
+          that customs confirmation happens before check-in, so keep the instrument with you until
+          that step is done.
+        </p>
+      </section>
+
+      <section class="rounded-3xl border border-line bg-card p-5">
+        <h3 class="font-serif text-2xl">CITES and Brazilian rosewood</h3>
+        <p class="mt-3 text-ink-soft">
+          Some vintage guitars use Brazilian rosewood, often called Jacaranda, on the fingerboard,
+          back, or sides. That wood is regulated under CITES. A shop tag that says “rosewood”
+          without the species name is not enough. Ask, and look for paperwork if the shop has it.
+        </p>
+        <p class="mt-3 text-ink-soft">
+          Permit and personal-travel rules differ by country. Confirm requirements with Japan’s
+          CITES authorities, your destination country’s authorities, and your airline before you
+          fly or ship the instrument. This site does not issue permits or authenticity opinions.
+        </p>
+      </section>
+    </div>
+  </section>
+
+  <section class="mt-12 max-w-3xl">
+    <h2 class="font-serif text-3xl">Tools to keep open on the day</h2>
+    <ul class="mt-4 space-y-3 text-ink-soft">
+      <li>
+        <a href="/tools/condition-decoder" class="text-ink underline underline-offset-4">Condition decoder</a>
+        — read Japanese shop grades and condition phrases.
+      </li>
+      <li>
+        <a href="/tools/shop-phrases" class="text-ink underline underline-offset-4">Shop phrase screen</a>
+        — show staff a large Japanese sentence for trials, cases, photos, and tax-free questions.
+      </li>
+      <li>
+        <a href="/tools/landed-cost" class="text-ink underline underline-offset-4">Landed cost calculator</a>
+        — estimate an overseas total if you buy from Japan later.
+      </li>
+      <li>
+        <a href="/tools/search-launcher" class="text-ink underline underline-offset-4">EN→JA search launcher</a>
+        — open official Digimart, Ishibashi, and Ikebe search results without scraping.
+      </li>
+      <li>
+        <a href="/archive" class="text-ink underline underline-offset-4">Sold archive</a>
+        — compare original photos and estimated historical notes from previously sold instruments.
+      </li>
+    </ul>
+  </section>
+
+  <section class="mt-14 max-w-3xl">
+    <h2 class="font-serif text-3xl">Hunt FAQ</h2>
+    <div class="mt-4 space-y-4">
+      {
+        faqs.map((item) => (
+          <article class="rounded-2xl border border-line bg-card p-5">
+            <h3 class="font-medium">{item.question}</h3>
+            <p class="mt-2 text-ink-soft">{item.answer}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
