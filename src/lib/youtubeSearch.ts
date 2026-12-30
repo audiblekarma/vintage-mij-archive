@@ -1,4 +1,4 @@
-export const YOUTUBE_SEARCH_ONLY_IDS: string[] | null = ["mij-001"];
+export const YOUTUBE_SEARCH_ONLY_IDS: string[] | null = null;
 
 export interface YouTubeSearchGuitar {
   id: string;
@@ -41,8 +41,8 @@ function stripParentheticals(value: string): string {
 
 function stripYearsAndDecades(value: string): string {
   return value
-    .replace(/\b(?:19|20)\d{2}s?\b/gi, " ")
-    .replace(/\b\d{2}s\b/gi, " ");
+    .replace(/(^|[\s([/-])(?:19|20)\d{2}s?(?=$|[\s)\].,/-])/gi, "$1 ")
+    .replace(/(^|[\s([/-])\d{2}s(?=$|[\s)\].,/-])/gi, "$1 ");
 }
 
 function stripNoisePhrases(value: string): string {
