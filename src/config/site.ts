@@ -3,7 +3,7 @@ export const SITE = {
   tagline: "Sold-archive photos and shop-language tools for Made-in-Japan vintage guitars",
   description:
     "An English reference archive of previously sold Made-in-Japan vintage guitars, plus shop-language tools, a Tokyo guitar-hunt guide, a serial lookup, a landed-cost estimator, and an EN→JA search launcher for travelers and overseas collectors.",
-  url: "https://example.com",
+  url: "https://vintage-mij-archive.audiblekarma.workers.dev",
   locale: "en",
   defaultOgImage: "/og-default.png",
   affiliationNote: "Reference Only / Not affiliated with any guitar brand or shop",

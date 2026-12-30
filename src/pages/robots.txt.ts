@@ -8,7 +8,7 @@ Sitemap: ${sitemapURL.href}
 `;
 
 export const GET: APIRoute = ({ site }) => {
-  const sitemapURL = new URL("sitemap-index.xml", site ?? "https://example.com");
+  const sitemapURL = new URL("sitemap-index.xml", site ?? "https://vintage-mij-archive.audiblekarma.workers.dev");
   return new Response(getRobotsTxt(sitemapURL), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
