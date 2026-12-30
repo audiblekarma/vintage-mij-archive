@@ -8,10 +8,11 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "zsh scripts/with-supported-node.sh ./node_modules/astro/bin/astro.mjs dev",
-    "build": "zsh scripts/with-supported-node.sh ./node_modules/astro/bin/astro.mjs build",
-    "preview": "zsh scripts/with-supported-node.sh ./node_modules/astro/bin/astro.mjs preview",
-    "astro": "zsh scripts/with-supported-node.sh ./node_modules/astro/bin/astro.mjs"
+    "dev": "sh scripts/with-supported-node.sh ./node_modules/astro/bin/astro.mjs dev",
+    "build": "sh scripts/with-supported-node.sh ./node_modules/astro/bin/astro.mjs build",
+    "preview": "sh scripts/with-supported-node.sh ./node_modules/astro/bin/astro.mjs preview",
+    "check": "sh scripts/with-supported-node.sh ./node_modules/typescript/bin/tsc --noEmit",
+    "astro": "sh scripts/with-supported-node.sh ./node_modules/astro/bin/astro.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
