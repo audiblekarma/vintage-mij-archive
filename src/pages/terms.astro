@@ -1,0 +1,53 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../config/site";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
+    { "@type": "ListItem", position: 2, name: "Terms", item: new URL("/terms", SITE.url).href },
+  ],
+};
+---
+
+<BaseLayout
+  title="Terms of Use"
+  description="Terms of Use for this reference-only informational site, including copyright, no warranty, and external links."
+  canonicalPath="/terms"
+  jsonLd={jsonLd}
+>
+  <article class="max-w-3xl">
+    <p class="text-sm uppercase tracking-[0.18em] text-gold">Legal</p>
+    <h1 class="mt-2 font-serif text-4xl">Terms of Use</h1>
+    <div class="mt-6 space-y-5 text-ink-soft">
+      <p>
+        {SITE.name} is a reference-only informational site. Archive pages, tools, and guides are
+        published for general information. They are not offers to sell, appraisals, or professional
+        advice.
+      </p>
+      <p>
+        Original photographs, text, and page design on this site are protected by copyright.
+        You may view the pages for personal reference. You may not copy, republish, or reuse the
+        original photos or substantial text without permission, except where applicable law allows
+        a limited quotation or other permitted use.
+      </p>
+      <p>
+        The site is provided as is, with no warranty of accuracy, completeness, availability, or
+        fitness for a particular purpose. Years, factories, condition notes, and prices are
+        estimated references only. See the
+        <a href="/disclaimer" class="text-ink underline underline-offset-4">Disclaimer</a>
+        for the limits of that reference material.
+      </p>
+      <p>
+        Some pages link to external shops, marketplaces, official sources, or other third-party
+        sites. Those sites are not controlled by {SITE.name}. We are not responsible for their
+        content, availability, prices, or policies. A link is not an endorsement.
+      </p>
+      <p>
+        {SITE.affiliationNote}. Continued use of the site means you accept these terms.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

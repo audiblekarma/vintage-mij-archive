@@ -1,0 +1,54 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../config/site";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Affiliate Disclosure",
+      item: new URL("/affiliate-disclosure", SITE.url).href,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Affiliate Disclosure"
+  description="Affiliate Disclosure: some current or future links to Reverb, Rakuten, or proxy services may earn a commission at no extra cost to buyers. Archive content remains independent."
+  canonicalPath="/affiliate-disclosure"
+  jsonLd={jsonLd}
+>
+  <article class="max-w-3xl">
+    <p class="text-sm uppercase tracking-[0.18em] text-gold">Legal</p>
+    <h1 class="mt-2 font-serif text-4xl">Affiliate Disclosure</h1>
+    <div class="mt-6 space-y-5 text-ink-soft">
+      <p>
+        {SITE.name} may include current or future links to Reverb, Rakuten, or proxy services.
+        If you follow one of those links and make a purchase or booking, this site may earn a
+        commission. That commission comes from the merchant or service. It does not add an extra
+        cost to you as the buyer.
+      </p>
+      <p>
+        Affiliate relationships do not change the archive. Sold-archive photos, condition notes,
+        and reference tools remain independent editorial material. A commission, if one is earned,
+        is not payment for a favorable description, ranking, or authenticity claim.
+      </p>
+      <p>
+        This site does not sell the archived guitars, and it does not provide buying or shipping
+        proxy services of its own. Any third-party marketplace or proxy service is responsible for
+        its own listings, fees, and terms. See the
+        <a href="/disclaimer" class="text-ink underline underline-offset-4">Disclaimer</a>
+        and
+        <a href="/terms" class="text-ink underline underline-offset-4">Terms of Use</a>.
+      </p>
+      <p>
+        {SITE.affiliationNote}.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

@@ -22,5 +22,7 @@ export const FOOTER_LINKS = [
   { href: "/guides/tokyo-guitar-hunt", label: "Guide" },
   { href: "/disclaimer", label: "Disclaimer" },
   { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/affiliate-disclosure", label: "Affiliate Disclosure" },
   { href: "/faq", label: "FAQ" },
 ] as const;
