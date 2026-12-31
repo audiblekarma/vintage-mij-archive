@@ -1,0 +1,289 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NoticeBox from "../../components/NoticeBox.astro";
+import { SITE } from "../../config/site";
+
+const faqs = [
+  {
+    question: "Do I pay tax-inclusive or tax-exclusive at a Japanese shop after 1 November 2026?",
+    answer:
+      "Japan Customs says that for purchases on or after 1 November 2026, tax-free goods are bought at the tax-inclusive price. The consumption-tax equivalent is refunded after customs confirms that the goods are leaving Japan.",
+  },
+  {
+    question: "Can I check a tax-free guitar before the airport customs step?",
+    answer:
+      "Airport guidance says to keep tax-refund goods with you and not pack them in checked baggage until customs confirmation is complete. Finish that step before baggage check-in, and confirm the current airport procedure before you fly.",
+  },
+  {
+    question: "Does the US de minimis suspension matter if I carry the guitar home myself?",
+    answer:
+      "De minimis rules apply to imported shipments. A guitar you carry in accompanied baggage is a traveler declaration question. If a shop or proxy ships the guitar, the August 2025 de minimis suspension is the relevant caution. Confirm current CBP rules for your case.",
+  },
+  {
+    question: "Is a shop tag that says rosewood enough for CITES?",
+    answer:
+      "No. Brazilian rosewood, also called Jacaranda, is Dalbergia nigra and is listed on CITES Appendix I. Other rosewoods can fall under different annotations. Ask for the species name and confirm permit rules with the relevant authorities.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
+      { "@type": "ListItem", position: 2, name: "Guides", item: new URL("/guides", SITE.url).href },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "Flying Home with a Guitar from Japan",
+        item: new URL("/guides/flying-home-with-a-guitar-from-japan", SITE.url).href,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "Flying home with a guitar from Japan",
+    description:
+      "A practical English guide to Japan’s 2026 tax-free refund method, US customs cautions, CITES rosewood, and packing a guitar for the flight home.",
+    url: new URL("/guides/flying-home-with-a-guitar-from-japan", SITE.url).href,
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE.name,
+      url: SITE.url,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Flying Home with a Guitar from Japan"
+  description="English notes on Japan’s November 2026 tax-free refund method, US de minimis cautions, CITES Brazilian rosewood, and hard-case travel when flying home with a guitar from Japan."
+  canonicalPath="/guides/flying-home-with-a-guitar-from-japan"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="max-w-3xl">
+    <p class="text-sm uppercase tracking-[0.18em] text-gold">Traveler guide</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl">Flying home with a guitar from Japan</h1>
+    <p class="mt-4 text-lg text-ink-soft">
+      Buying a guitar in Japan is only half the trip. Tax-free paperwork, destination customs,
+      restricted woods, and the airline case all have to work on departure day. This page organizes
+      those points for overseas travelers. Latest rules must be confirmed with official customs
+      authorities and your airline.
+    </p>
+  </article>
+
+  <div class="mt-8 max-w-3xl">
+    <NoticeBox title="Reference guide / Confirm official rules">
+      <p>
+        Tax-free procedure, customs treatment, CITES permits, and airline limits change. This page
+        is a planning aid, not legal advice, a customs ruling, or a packing service.
+        {SITE.affiliationNote}. Read the
+        <a href="/disclaimer" class="text-ink underline underline-offset-4">disclaimer</a>
+        before you rely on any figure or date here.
+      </p>
+    </NoticeBox>
+  </div>
+
+  <nav aria-label="Guide sections" class="mt-8 flex max-w-3xl flex-wrap gap-2 text-sm">
+    <a href="#tax-free" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Tax-free refund</a>
+    <a href="#us-customs" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">US customs</a>
+    <a href="#cites" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">CITES</a>
+    <a href="#case" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Case and cabin</a>
+    <a href="#day" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Departure day</a>
+  </nav>
+
+  <section id="tax-free" class="mt-12 max-w-3xl scroll-mt-8">
+    <h2 class="font-serif text-3xl">Japan tax-free refund from 1 November 2026</h2>
+    <p class="mt-4 text-ink-soft">
+      Japan Customs says the tax-free shopping system in force through 31 October 2026 let eligible
+      visitors buy at tax-exclusive prices. For purchases on or after 1 November 2026, the system
+      moves to a refund method. You pay the tax-inclusive price at the shop. After customs confirms
+      at the airport or seaport that the goods are leaving Japan, the consumption-tax equivalent is
+      refunded.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Japan Customs lists these points for the refund method: purchases totaling ¥5,000 or more, tax
+      excluded, per store per day can qualify; you must take the goods out of Japan; and the goods
+      must be items you can personally carry out at departure. Customs confirmation is required
+      within 90 days of purchase. At the kiosk or electronic terminal, a green result completes the
+      customs step. A red result means you take the goods to the inspection area.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Airport guidance, including Kansai International Airport’s English tax-refund page, tells
+      travelers to complete customs confirmation before baggage check-in and to keep tax-refund
+      goods with them until that check is done. If you connect from a domestic flight, do not check
+      those goods through to the final destination. Carry them so they can be presented at the
+      airport where you leave Japan.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Ask the shop how it handles refunds, and use the
+      <a href="/tools/shop-phrases" class="text-ink underline underline-offset-4">shop phrase screen</a>
+      if you need a large Japanese sentence for tax-free questions. Then confirm the current
+      procedure with
+      <a
+        href="https://www.customs.go.jp/kaigairyoko/taxrefund.htm"
+        class="text-ink underline underline-offset-4"
+        target="_blank"
+        rel="noopener noreferrer">Japan Customs</a>,
+      the National Tax Agency, and the departure airport.
+    </p>
+  </section>
+
+  <section id="us-customs" class="mt-12 max-w-3xl scroll-mt-8">
+    <h2 class="font-serif text-3xl">US de minimis suspension and other destination rules</h2>
+    <p class="mt-4 text-ink-soft">
+      US Customs and Border Protection began enforcing a global suspension of duty-free de minimis
+      treatment on 29 August 2025. CBP’s notice says goods of all countries entering the United
+      States would no longer receive that administrative exemption, regardless of value, origin, or
+      mode of transport, except as otherwise provided. For a guitar that a shop or proxy ships to
+      the United States, do not assume a low declared value will enter duty-free.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      A guitar you carry home in accompanied baggage is a different customs question. Returning
+      residents declare acquired goods, and personal exemptions have their own conditions. CBP’s
+      August 2025 announcement also noted that personal letters, bona fide gifts under $100, and
+      personal travel items under $200 remained under long-standing exemptions. Those figures are
+      not a guitar-duty quote. Destination rules outside the United States are different again.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      If you later buy from Japan through a proxy, the
+      <a href="/tools/landed-cost" class="text-ink underline underline-offset-4">landed cost calculator</a>
+      can add a planning customs percentage. It does not quote a final duty. Confirm current rates,
+      fees, and entry rules with
+      <a
+        href="https://www.cbp.gov/newsroom/national-media-release/cbp-ready-enforce-end-de-minimis-loophole-securing-borders-and"
+        class="text-ink underline underline-offset-4"
+        target="_blank"
+        rel="noopener noreferrer">CBP</a>
+      or your own customs authority before you buy or ship.
+    </p>
+  </section>
+
+  <section id="cites" class="mt-12 max-w-3xl scroll-mt-8">
+    <h2 class="font-serif text-3xl">CITES, Brazilian rosewood, and Jacaranda</h2>
+    <p class="mt-4 text-ink-soft">
+      Some vintage guitars use Brazilian rosewood, often called Jacaranda, on the fingerboard, back,
+      or sides. CITES lists
+      <em>Dalbergia nigra</em>
+      on Appendix I. The current CITES appendices also list other
+      <em>Dalbergia</em>
+      species on Appendix II, with a musical-instrument annotation that does not cover Appendix I
+      species. A shop tag that says only “rosewood” is not enough.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Ask which woods are on the fingerboard, back, and sides, and look for paperwork if the shop
+      has it. Permit and personal-travel rules differ by country. Confirm requirements with Japan’s
+      CITES authorities, your destination country’s authorities, and your airline before you fly or
+      ship the instrument. This site does not issue permits or identify wood species on a guitar.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Official listing:
+      <a
+        href="https://cites.org/eng/app/appendices.php"
+        class="text-ink underline underline-offset-4"
+        target="_blank"
+        rel="noopener noreferrer">CITES Appendices</a>.
+      See also the
+      <a href="/disclaimer" class="text-ink underline underline-offset-4">disclaimer</a>.
+    </p>
+  </section>
+
+  <section id="case" class="mt-12 max-w-3xl scroll-mt-8">
+    <h2 class="font-serif text-3xl">Hard case: checked baggage or cabin</h2>
+    <p class="mt-4 text-ink-soft">
+      Ask the shop whether a hard case is included before you plan the flight. A soft case is useful
+      for walking between shops and weak protection in an aircraft hold. If you check a guitar, a
+      hard case is the safer choice, and you should still confirm the airline’s musical-instrument
+      rules, size limits, and liability terms.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Carry-on depends on the airline, the aircraft, and the day’s cabin space. Do not assume a
+      full-size guitar will fit overhead. Some airlines require a cabin seat purchase or gate-check
+      a case that does not fit. Those policies are airline rules, not shop rules.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      If the guitar is also a tax-free purchase after 1 November 2026, keep it with you until
+      customs confirmation is complete. Checking the case first can put the refund at risk, even if
+      the airline would otherwise accept the guitar as checked baggage.
+    </p>
+  </section>
+
+  <section id="day" class="mt-12 max-w-3xl scroll-mt-8">
+    <h2 class="font-serif text-3xl">A practical departure sequence</h2>
+    <ol class="mt-4 list-decimal space-y-3 pl-5 text-ink-soft">
+      <li>Keep the receipt, passport, and any shop refund instructions with the guitar.</li>
+      <li>Arrive early enough for a possible customs inspection.</li>
+      <li>Complete Japan Customs confirmation before baggage check-in if you want the tax refund.</li>
+      <li>Only after that step, decide with the airline whether the hard case is carried on or checked.</li>
+      <li>Declare the guitar to destination customs if your country requires it.</li>
+      <li>If the instrument has Brazilian rosewood or another restricted material, carry the permits your authorities require.</li>
+    </ol>
+    <p class="mt-4 text-ink-soft">
+      Shop-day planning is on the
+      <a href="/guides/tokyo-guitar-hunt" class="text-ink underline underline-offset-4">Tokyo guitar hunt</a>
+      page. Factory and era notes are on the
+      <a href="/guides/mij-factories-and-eras" class="text-ink underline underline-offset-4">MIJ factories and eras</a>
+      page.
+    </p>
+  </section>
+
+  <section class="mt-12 max-w-3xl">
+    <h2 class="font-serif text-3xl">Tools and official sources</h2>
+    <ul class="mt-4 space-y-3 text-ink-soft">
+      <li>
+        <a href="/tools/landed-cost" class="text-ink underline underline-offset-4">Landed cost calculator</a>
+        — planning total if a guitar is shipped from Japan later.
+      </li>
+      <li>
+        <a href="/tools/shop-phrases" class="text-ink underline underline-offset-4">Shop phrase screen</a>
+        — large Japanese sentences for tax-free, case, and Made-in-Japan questions.
+      </li>
+      <li>
+        <a href="/disclaimer" class="text-ink underline underline-offset-4">Disclaimer</a>
+        — estimated references only; confirm tax-free, customs, and CITES rules officially.
+      </li>
+      <li>
+        <a
+          href="https://www.customs.go.jp/kaigairyoko/taxrefund.htm"
+          class="text-ink underline underline-offset-4"
+          target="_blank"
+          rel="noopener noreferrer">Japan Customs tax-refund program</a>
+        — official overview of the refund method.
+      </li>
+      <li>
+        <a
+          href="https://www.cbp.gov/travel/us-citizens/know-before-you-go/what-expect-when-you-return"
+          class="text-ink underline underline-offset-4"
+          target="_blank"
+          rel="noopener noreferrer">CBP: What to expect when you return</a>
+        — traveler declaration notes for the United States.
+      </li>
+    </ul>
+  </section>
+
+  <section class="mt-14 max-w-3xl">
+    <h2 class="font-serif text-3xl">Travel FAQ</h2>
+    <div class="mt-4 space-y-4">
+      {
+        faqs.map((item) => (
+          <article class="rounded-2xl border border-line bg-card p-5">
+            <h3 class="font-medium">{item.question}</h3>
+            <p class="mt-2 text-ink-soft">{item.answer}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

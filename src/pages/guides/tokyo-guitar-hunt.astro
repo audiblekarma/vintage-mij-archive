@@ -40,6 +40,12 @@ const jsonLd = [
       {
         "@type": "ListItem",
         position: 2,
+        name: "Guides",
+        item: new URL("/guides", SITE.url).href,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
         name: "Tokyo Guitar Hunt",
         item: new URL("/guides/tokyo-guitar-hunt", SITE.url).href,
       },
@@ -61,6 +67,7 @@ const jsonLd = [
   title="Tokyo 1-Day Guitar Hunt Planner"
   description="A practical English guide to hunting Made-in-Japan vintage guitars in Ochanomizu, Shibuya, and Shinjuku, with tax-free, airline, Wednesday-closure, and CITES notes."
   canonicalPath="/guides/tokyo-guitar-hunt"
+  ogType="article"
   jsonLd={jsonLd}
 >
   <article class="max-w-3xl">
@@ -273,6 +280,14 @@ const jsonLd = [
       <li>
         <a href="/archive" class="text-ink underline underline-offset-4">Sold archive</a>
         — compare original photos and estimated historical notes from previously sold instruments.
+      </li>
+      <li>
+        <a href="/guides/mij-factories-and-eras" class="text-ink underline underline-offset-4">MIJ factories and eras</a>
+        — outline Fujigen, Matsumoku, Terada, Tokai, and Dyna Gakki before you compare brands.
+      </li>
+      <li>
+        <a href="/guides/flying-home-with-a-guitar-from-japan" class="text-ink underline underline-offset-4">Flying home with a guitar</a>
+        — tax-free refund, customs, CITES, and hard-case notes for departure day.
       </li>
     </ul>
   </section>

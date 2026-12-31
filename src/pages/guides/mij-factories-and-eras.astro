@@ -1,0 +1,330 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NoticeBox from "../../components/NoticeBox.astro";
+import { SITE } from "../../config/site";
+
+const faqs = [
+  {
+    question: "Does the brand name on the headstock name the factory?",
+    answer:
+      "Not always. Some Japanese brands built instruments in their own plants. Others used OEM factories. A factory stamp, neck plate, or catalog can help, but none of those clues is a guarantee on its own.",
+  },
+  {
+    question: "Can this page date a specific guitar?",
+    answer:
+      "No. The eras below are general historical outlines. For a serial-pattern estimate, use the serial lookup. This site does not authenticate instruments or confirm individual serial numbers.",
+  },
+  {
+    question: "Why do some archive pages leave the factory blank?",
+    answer:
+      "Most published archive entries do not record an estimated factory. A blank field means the former seller’s record did not support a factory note, not that the instrument has no maker.",
+  },
+  {
+    question: "Where should I check a serial pattern?",
+    answer:
+      "Open the serial and factory lookup, choose the brand, and enter only the prefix or pattern. The reading is an estimate. Overlaps and replacement parts are common.",
+  },
+];
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
+      { "@type": "ListItem", position: 2, name: "Guides", item: new URL("/guides", SITE.url).href },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: "MIJ Factories and Eras",
+        item: new URL("/guides/mij-factories-and-eras", SITE.url).href,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: "MIJ guitar factories and eras",
+    description:
+      "A plain-English outline of Fujigen, Matsumoku, Terada, Tokai, and Dyna Gakki for overseas collectors of Vintage MIJ guitars.",
+    url: new URL("/guides/mij-factories-and-eras", SITE.url).href,
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE.name,
+      url: SITE.url,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="MIJ Guitar Factories and Eras"
+  description="A plain-English guide to Fujigen, Matsumoku, Terada, Tokai, and Dyna Gakki, with era outlines and links to the serial lookup and related Vintage MIJ archive pages."
+  canonicalPath="/guides/mij-factories-and-eras"
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="max-w-3xl">
+    <p class="text-sm uppercase tracking-[0.18em] text-gold">Collector guide</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl">MIJ factories and eras</h1>
+    <p class="mt-4 text-lg text-ink-soft">
+      Overseas collectors often search by brand, then discover that several Japanese factories built
+      instruments for more than one name. This page outlines five factories that come up often in
+      Made-in-Japan guitar history, with era notes drawn from company records where those records
+      exist.
+    </p>
+  </article>
+
+  <div class="mt-8 max-w-3xl">
+    <NoticeBox title="Estimated history / Not an appraisal">
+      <p>
+        Factory roles and years on this page are general historical references. They are not
+        authenticity opinions, and they do not identify the maker of any one guitar. Serial patterns
+        have overlaps. Confirm details on the instrument, in catalogs, and with the
+        <a href="/tools/serial-lookup" class="text-ink underline underline-offset-4">serial lookup</a>
+        before you rely on a factory or year.
+      </p>
+    </NoticeBox>
+  </div>
+
+  <nav aria-label="Guide sections" class="mt-8 flex max-w-3xl flex-wrap gap-2 text-sm">
+    <a href="#how-to-read" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">How to read</a>
+    <a href="#fujigen" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Fujigen</a>
+    <a href="#matsumoku" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Matsumoku</a>
+    <a href="#terada" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Terada</a>
+    <a href="#tokai" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Tokai</a>
+    <a href="#dyna" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Dyna Gakki</a>
+    <a href="#archive" class="rounded-full border border-line bg-card px-3 py-1.5 hover:border-ink">Archive links</a>
+  </nav>
+
+  <section id="how-to-read" class="mt-12 max-w-3xl scroll-mt-8">
+    <h2 class="font-serif text-3xl">Brand, factory, and era are separate questions</h2>
+    <p class="mt-4 text-ink-soft">
+      A headstock brand tells you who sold the instrument under that name. The factory is the plant
+      that built it. The era is a date range, usually estimated from catalogs, features, and serial
+      conventions. Those three facts can line up, and they can also diverge when a brand changed
+      suppliers.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Use this page for orientation. Then compare photos in the
+      <a href="/archive" class="text-ink underline underline-offset-4">sold archive</a>
+      and, if you have a prefix or pattern, open the
+      <a href="/tools/serial-lookup" class="text-ink underline underline-offset-4">serial and factory lookup</a>.
+      Enter only the prefix or pattern. This site does not authenticate serial numbers.
+    </p>
+  </section>
+
+  <section id="fujigen" class="mt-12 max-w-3xl scroll-mt-8">
+    <p class="text-sm uppercase tracking-[0.16em] text-gold">Matsumoto, Nagano</p>
+    <h2 class="mt-2 font-serif text-3xl">Fujigen</h2>
+    <p class="mt-4 text-ink-soft">
+      Fujigen’s official history dates the company to May 1960 in Matsumoto. Early work began with
+      violins and soon moved to classical guitars. Electric-guitar production started in October
+      1962. The current headquarters factory in Matsumoto was completed in 1966.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Fujigen’s own English history says the firm shifted toward OEM manufacturing from 1970. The
+      company history records an OEM agreement with CBS Fender in April 1982 and the start of Fender
+      guitar production. That is the usual starting point for early Fender Japan instruments in
+      collector references. Later Fender Japan supply is a separate question; see Dyna Gakki below.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Related archive pages:
+      <a href="/brands/fender-japan" class="text-ink underline underline-offset-4">Fender Japan</a>,
+      <a href="/archive/mij-012" class="text-ink underline underline-offset-4">mij-012</a>,
+      <a href="/archive/mij-018" class="text-ink underline underline-offset-4">mij-018</a>,
+      and
+      <a href="/archive/mij-041" class="text-ink underline underline-offset-4">mij-041</a>.
+      Those three archive entries carry an estimated Fujigen factory note.
+    </p>
+  </section>
+
+  <section id="matsumoku" class="mt-12 max-w-3xl scroll-mt-8">
+    <p class="text-sm uppercase tracking-[0.16em] text-gold">Matsumoto, Nagano</p>
+    <h2 class="mt-2 font-serif text-3xl">Matsumoku</h2>
+    <p class="mt-4 text-ink-soft">
+      Aria’s official history says that, as demand grew, the company contracted Matsumoku
+      Industrial, a woodworking firm in Matsumoto, Nagano Prefecture. Aria launched the Aria Pro II
+      brand in 1975 for professional electric instruments, distinct from the Aria acoustic line.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Trade histories commonly describe Matsumoku as a major OEM plant for Aria and other brands,
+      and they commonly date the factory’s guitar production through the mid-1980s, with closure
+      reported in 1987. Those later dates come from trade histories rather than a current Matsumoku
+      company page. Treat a Matsumoku attribution as an estimate unless the instrument’s own
+      documents support it.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Related archive pages:
+      <a href="/brands/aria-pro-ii" class="text-ink underline underline-offset-4">Aria Pro II</a>
+      and
+      <a href="/archive/mij-009" class="text-ink underline underline-offset-4">mij-009</a>,
+      which carries an estimated Matsumoku factory note.
+    </p>
+  </section>
+
+  <section id="terada" class="mt-12 max-w-3xl scroll-mt-8">
+    <p class="text-sm uppercase tracking-[0.16em] text-gold">Aichi Prefecture</p>
+    <h2 class="mt-2 font-serif text-3xl">Terada</h2>
+    <p class="mt-4 text-ink-soft">
+      Terada Musical Instruments is a Japanese OEM guitar maker. A 2016 Nikkei interview with the
+      company president dates the firm to 1916, describes its roots in a woodshop that did violin
+      subcontracting, and notes that hollow-body instruments are a specialty. The factory is in
+      Aichi Prefecture.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Terada’s public role is contract building for other brands, not a single consumer headstock
+      name. Collector references often mention Terada for set-neck and hollow-body work. Those
+      attributions still need instrument-level evidence. This page does not assign Terada to any
+      archive entry, because the published archive does not currently record a Terada factory note.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      If you are comparing Japanese electrics from several brands, start with the
+      <a href="/archive" class="text-ink underline underline-offset-4">sold archive</a>
+      and the
+      <a href="/tools/serial-lookup" class="text-ink underline underline-offset-4">serial lookup</a>
+      rather than assuming a factory from the headstock alone.
+    </p>
+  </section>
+
+  <section id="tokai" class="mt-12 max-w-3xl scroll-mt-8">
+    <p class="text-sm uppercase tracking-[0.16em] text-gold">Hamamatsu</p>
+    <h2 class="mt-2 font-serif text-3xl">Tokai</h2>
+    <p class="mt-4 text-ink-soft">
+      Tokai is both a brand and a manufacturer. The company’s official history dates Tokai Gakki to
+      1947 in Hamamatsu, records classical-guitar production from 1965, electric-guitar production
+      under the Hummingbird name from 1968, and the LS-series electrics from 1978. The company’s
+      current address remains in Hamamatsu.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Because Tokai built its own branded instruments, a Tokai headstock is a stronger factory clue
+      than a brand that used several OEM plants. It is still not proof of year or originality.
+      Hardware changes, later parts, and catalog gaps remain common.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Related archive pages:
+      <a href="/brands/tokai" class="text-ink underline underline-offset-4">Tokai</a>
+      and
+      <a href="/archive/mij-085" class="text-ink underline underline-offset-4">mij-085</a>.
+    </p>
+  </section>
+
+  <section id="dyna" class="mt-12 max-w-3xl scroll-mt-8">
+    <p class="text-sm uppercase tracking-[0.16em] text-gold">Chino, Nagano</p>
+    <h2 class="mt-2 font-serif text-3xl">Dyna Gakki</h2>
+    <p class="mt-4 text-ink-soft">
+      Dyna Gakki’s official site dates the company to 1972 and places it in Chino, Nagano. The
+      company says it has kept production processes in-house and built instruments as an OEM factory
+      for other makers. It now also sells instruments under the Dyna name.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Collector and trade references commonly associate later Fender Japan production with Dyna
+      Gakki after the early Fujigen period. Transition years overlap in those references, so a
+      single year is not enough to name the plant. Check the instrument, the country-of-origin
+      marking, and current references, then treat the result as an estimate.
+    </p>
+    <p class="mt-4 text-ink-soft">
+      Related archive pages:
+      <a href="/brands/fender-japan" class="text-ink underline underline-offset-4">Fender Japan</a>
+      and the
+      <a href="/tools/serial-lookup" class="text-ink underline underline-offset-4">serial lookup</a>.
+    </p>
+  </section>
+
+  <section class="mt-12 max-w-3xl">
+    <h2 class="font-serif text-3xl">A short era outline</h2>
+    <div class="mt-6 space-y-5">
+      <section class="rounded-3xl border border-line bg-card p-5">
+        <h3 class="font-serif text-2xl">1960s</h3>
+        <p class="mt-3 text-ink-soft">
+          Fujigen’s history records electric-guitar production from 1962. Tokai’s history records
+          classical guitars from 1965 and electrics from 1968. Aria’s history records its own guitar
+          production from 1960 and later contract work with Matsumoku.
+        </p>
+      </section>
+      <section class="rounded-3xl border border-line bg-card p-5">
+        <h3 class="font-serif text-2xl">1970s</h3>
+        <p class="mt-3 text-ink-soft">
+          Fujigen describes an OEM shift from 1970. Dyna Gakki dates its founding to 1972. Aria
+          launched Aria Pro II in 1975. Tokai’s history records the LS series from 1978. This is
+          also the decade when many export-oriented Japanese electrics appear in overseas
+          collections.
+        </p>
+      </section>
+      <section class="rounded-3xl border border-line bg-card p-5">
+        <h3 class="font-serif text-2xl">1980s</h3>
+        <p class="mt-3 text-ink-soft">
+          Fujigen’s history records Fender OEM production from April 1982. Trade histories commonly
+          place the end of Matsumoku guitar production in 1987. Brand and factory pairings from this
+          decade still need instrument-level checks.
+        </p>
+      </section>
+      <section class="rounded-3xl border border-line bg-card p-5">
+        <h3 class="font-serif text-2xl">1990s and later</h3>
+        <p class="mt-3 text-ink-soft">
+          Fender Japan supply moved among Japanese makers over time. Collector references often
+          discuss a later Dyna Gakki period, with overlapping transition years. Country-of-origin
+          wording also changed. Use the serial lookup for pattern estimates, and do not treat a
+          marking alone as a factory certificate.
+        </p>
+      </section>
+    </div>
+  </section>
+
+  <section id="archive" class="mt-12 max-w-3xl scroll-mt-8">
+    <h2 class="font-serif text-3xl">Archive and tools</h2>
+    <ul class="mt-4 space-y-3 text-ink-soft">
+      <li>
+        <a href="/tools/serial-lookup" class="text-ink underline underline-offset-4">Serial and factory lookup</a>
+        — estimate an era and likely factory from a serial prefix or pattern.
+      </li>
+      <li>
+        <a href="/brands/fender-japan" class="text-ink underline underline-offset-4">Fender Japan archive</a>
+        — previously sold Fender Japan instruments in this collection.
+      </li>
+      <li>
+        <a href="/brands/aria-pro-ii" class="text-ink underline underline-offset-4">Aria Pro II archive</a>
+        — previously sold Aria Pro II instruments, including one estimated Matsumoku entry.
+      </li>
+      <li>
+        <a href="/brands/tokai" class="text-ink underline underline-offset-4">Tokai archive</a>
+        — previously sold Tokai guitars from this collection.
+      </li>
+      <li>
+        <a href="/brands/greco" class="text-ink underline underline-offset-4">Greco archive</a>
+        — previously sold Greco guitars and basses. Factory notes are often blank on these pages.
+      </li>
+      <li>
+        <a href="/guides/tokyo-guitar-hunt" class="text-ink underline underline-offset-4">Tokyo guitar hunt</a>
+        — a shop-day plan if you are looking in person.
+      </li>
+      <li>
+        <a href="/disclaimer" class="text-ink underline underline-offset-4">Disclaimer</a>
+        — estimated values only; no authenticity guarantee.
+      </li>
+    </ul>
+  </section>
+
+  <section class="mt-14 max-w-3xl">
+    <h2 class="font-serif text-3xl">Factory FAQ</h2>
+    <div class="mt-4 space-y-4">
+      {
+        faqs.map((item) => (
+          <article class="rounded-2xl border border-line bg-card p-5">
+            <h3 class="font-medium">{item.question}</h3>
+            <p class="mt-2 text-ink-soft">{item.answer}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
