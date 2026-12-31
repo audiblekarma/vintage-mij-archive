@@ -1,0 +1,23 @@
+{
+  "name": "Vintage MIJ Archive",
+  "short_name": "Vintage MIJ Archive",
+  "description": "Sold-archive photos and shop-language tools for Vintage MIJ guitars, basses, effects pedals & music gear.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
