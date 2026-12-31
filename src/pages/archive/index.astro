@@ -88,7 +88,7 @@ const jsonLd = {
       </section>
     ) : (
       <section class="mt-10">
-        <form id="archive-filters" class="grid gap-4 rounded-3xl border border-line bg-card p-4 sm:grid-cols-3 sm:p-5">
+        <form id="archive-filters" class="grid gap-4 rounded-3xl border border-line bg-card p-4 sm:grid-cols-2 lg:grid-cols-4 sm:p-5">
           <label class="block text-sm">
             <span class="mb-1 block text-ink-soft">Keyword</span>
             <input
@@ -112,6 +112,14 @@ const jsonLd = {
               {categories.map((category) => <option value={category}>{category}</option>)}
             </select>
           </label>
+          <label class="block text-sm">
+            <span class="mb-1 block text-ink-soft">Sort</span>
+            <select id="filter-sort" class="w-full rounded-xl border border-line bg-paper px-3 py-2">
+              <option value="default">Default</option>
+              <option value="brand">Brand A–Z</option>
+              <option value="category">Category</option>
+            </select>
+          </label>
         </form>
 
         <p id="archive-count" class="mt-4 text-sm text-ink-soft">
@@ -132,9 +140,36 @@ const jsonLd = {
   const keywordInput = document.querySelector<HTMLInputElement>("#filter-keyword");
   const brandSelect = document.querySelector<HTMLSelectElement>("#filter-brand");
   const categorySelect = document.querySelector<HTMLSelectElement>("#filter-category");
+  const sortSelect = document.querySelector<HTMLSelectElement>("#filter-sort");
+  const grid = document.querySelector<HTMLElement>("#archive-grid");
   const cards = [...document.querySelectorAll<HTMLElement>(".guitar-card")];
   const countEl = document.querySelector("#archive-count");
   const emptyEl = document.querySelector("#archive-empty-filter");
+
+  function compareText(a: string, b: string): number {
+    return a.localeCompare(b, "en", { sensitivity: "base" });
+  }
+
+  function sortCards() {
+    if (!grid || !sortSelect) return;
+    const mode = sortSelect.value;
+    const ordered = [...cards].sort((a, b) => {
+      const idA = a.dataset.id ?? "";
+      const idB = b.dataset.id ?? "";
+      if (mode === "brand") {
+        return compareText(a.dataset.brand ?? "", b.dataset.brand ?? "") || compareText(idA, idB);
+      }
+      if (mode === "category") {
+        return (
+          compareText(a.dataset.category ?? "", b.dataset.category ?? "") ||
+          compareText(a.dataset.brand ?? "", b.dataset.brand ?? "") ||
+          compareText(idA, idB)
+        );
+      }
+      return compareText(idA, idB);
+    });
+    for (const card of ordered) grid.appendChild(card);
+  }
 
   function applyFilters() {
     if (!keywordInput || !brandSelect || !categorySelect) return;
@@ -142,6 +177,8 @@ const jsonLd = {
     const brand = brandSelect.value;
     const category = categorySelect.value;
     let visible = 0;
+
+    sortCards();
 
     for (const card of cards) {
       const matchesKeyword = !keyword || (card.dataset.search ?? "").includes(keyword);
@@ -161,4 +198,5 @@ const jsonLd = {
   keywordInput?.addEventListener("input", applyFilters);
   brandSelect?.addEventListener("change", applyFilters);
   categorySelect?.addEventListener("change", applyFilters);
+  sortSelect?.addEventListener("change", applyFilters);
 </script>

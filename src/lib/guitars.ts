@@ -184,6 +184,27 @@ export function getGuitarById(id: string): Guitar | undefined {
   return loadPublishedGuitars().find((guitar) => guitar.id === id);
 }
 
+export const RELATED_ARCHIVE_LIMIT = 4;
+
+function relatedRank(current: Guitar, candidate: Guitar): number {
+  const sameBrand = Boolean(current.brand) && candidate.brand === current.brand;
+  const sameCategory = Boolean(current.category) && candidate.category === current.category;
+  if (sameBrand && sameCategory) return 0;
+  if (sameBrand) return 1;
+  if (sameCategory) return 2;
+  return 3;
+}
+
+export function getRelatedArchiveItems(current: Guitar, limit = RELATED_ARCHIVE_LIMIT): Guitar[] {
+  return loadPublishedGuitars()
+    .filter((candidate) => candidate.id !== current.id)
+    .map((candidate) => ({ candidate, rank: relatedRank(current, candidate) }))
+    .filter((entry) => entry.rank < 3)
+    .sort((a, b) => a.rank - b.rank || a.candidate.id.localeCompare(b.candidate.id, "en"))
+    .slice(0, limit)
+    .map((entry) => entry.candidate);
+}
+
 export function uniqueSorted(values: string[]): string[] {
   return [...new Set(values.map((value) => value.trim()).filter(Boolean))].sort((a, b) =>
     a.localeCompare(b, "en"),

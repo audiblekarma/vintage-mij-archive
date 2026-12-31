@@ -8,11 +8,13 @@ import {
   formatUsd,
   formatWeightKg,
   getGuitarById,
+  getRelatedArchiveItems,
   guitarAlt,
   guitarTitle,
   isGuitarArchiveCategory,
   loadPublishedGuitars,
 } from "../../lib/guitars";
+import GuitarCard from "../../components/GuitarCard.astro";
 import {
   buildYouTubeSearchUrl,
   shouldShowYouTubeSearch,
@@ -40,6 +42,7 @@ const showYouTubeSearch = shouldShowYouTubeSearch(guitar.id);
 const youtubeSearchUrl = showYouTubeSearch ? buildYouTubeSearchUrl(guitar) : "";
 const isGuitarEntry = isGuitarArchiveCategory(guitar.category);
 const itemNoun = archiveItemNoun(guitar);
+const relatedItems = getRelatedArchiveItems(guitar);
 
 type SpecRow = { label: string; value: string };
 const listedSpecRows: SpecRow[] = [
@@ -298,6 +301,23 @@ const jsonLd = [
       }
     </section>
   </div>
+
+  {
+    relatedItems.length > 0 && (
+      <section class="mt-14">
+        <h2 class="font-serif text-3xl">Related MIJ Archive Items</h2>
+        <p class="mt-3 max-w-3xl text-ink-soft">
+          Other previously sold entries from the same brand or category. These are historical
+          records, not current listings.
+        </p>
+        <div class="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          {relatedItems.map((item) => (
+            <GuitarCard guitar={item} />
+          ))}
+        </div>
+      </section>
+    )
+  }
 </BaseLayout>
 
 <script>
