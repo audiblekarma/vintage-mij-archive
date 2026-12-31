@@ -13,6 +13,7 @@ const ARCHIVE_FILTER_CATEGORIES = [
   "Vintage Amp",
   "Synth / Rhythm",
   "Other String",
+  "Other Music Gear",
 ];
 const categories = uniqueSorted([
   ...guitars.map((guitar) => guitar.category),
@@ -31,7 +32,7 @@ const jsonLd = {
 
 <BaseLayout
   title="Sold Archive"
-  description="Browse previously sold Made-in-Japan vintage guitars, effects pedals, and tape echoes with original photos, estimated years, estimated factories, and historical reference prices."
+  description="Browse previously sold Made-in-Japan vintage guitars, effects, amps, synths, and other music gear with original photos, estimated years, estimated factories, and historical reference prices."
   canonicalPath="/archive"
   jsonLd={jsonLd}
 >
@@ -39,7 +40,7 @@ const jsonLd = {
     <p class="text-sm uppercase tracking-[0.18em] text-gold">Sold Archive</p>
     <h1 class="mt-2 font-serif text-4xl sm:text-5xl">Previously sold MIJ instruments</h1>
     <p class="mt-4 text-lg text-ink-soft">
-      These pages document guitars, effects pedals, and tape echoes a former seller actually handled.
+      These pages document guitars, effects, amps, synths, and other music gear a former seller actually handled.
       Photos are original. Years, factories, and prices are estimated historical references, not current listings.
     </p>
   </div>

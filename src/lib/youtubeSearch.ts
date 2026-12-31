@@ -65,7 +65,12 @@ function appendInstrumentSuffix(query: string, category: string): string {
     return containsTerm(query, "pedal") ? query : normalizeSpaces(`${query} pedal`);
   }
 
-  if (normalized === "tape echo" || normalized === "synth / rhythm") {
+  if (
+    normalized === "tape echo" ||
+    normalized === "synth / rhythm" ||
+    normalized === "other string" ||
+    normalized === "other music gear"
+  ) {
     return query;
   }
 

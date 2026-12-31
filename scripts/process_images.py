@@ -74,8 +74,23 @@ def resize_max_width(img: Image.Image, max_width: int) -> Image.Image:
     return img.resize((max_width, new_h), Image.Resampling.LANCZOS)
 
 
+# Gear listings whose lead photo is a front/back collage. Thumbs use the front half only.
+GEAR_FRONT_HALF_THUMB_IDS = {
+    "gear-014",
+    "gear-015",
+    "gear-016",
+    "gear-018",
+    "gear-019",
+    "gear-026",
+    "gear-027",
+    "gear-028",
+    "gear-029",
+    "gear-030",
+}
+
+
 def make_square_lead_thumb(img: Image.Image, size: int = 600, pad: int = 36) -> Image.Image:
-    """Fit one front photo onto a square white canvas for effector archive cards."""
+    """Fit one front photo onto a square white canvas for effector and gear archive cards."""
     canvas = Image.new("RGB", (size, size), (255, 255, 255))
     inner = max(1, size - pad * 2)
     fitted = ImageOps.contain(img, (inner, inner), Image.Resampling.LANCZOS)
@@ -83,6 +98,13 @@ def make_square_lead_thumb(img: Image.Image, size: int = 600, pad: int = 36) -> 
     y = (size - fitted.size[1]) // 2
     canvas.paste(fitted, (x, y))
     return canvas
+
+
+def crop_left_front_panel(img: Image.Image) -> Image.Image:
+    """Keep the front half of a side-by-side front/back listing collage."""
+    width, height = img.size
+    split = max(1, width // 2 - max(2, width // 80))
+    return img.crop((0, 0, split, height))
 
 
 def _tracked_text_size(
@@ -277,8 +299,11 @@ def process_guitar_folder(
 
             # Grid thumbnail (only on first image, or all if desired)
             if idx == 1 and thumb_width > 0:
-                if folder.name.startswith("fx-"):
-                    thumb_img = make_square_lead_thumb(clean_img, size=thumb_width)
+                if folder.name.startswith("fx-") or folder.name.startswith("gear-"):
+                    thumb_source = clean_img
+                    if folder.name in GEAR_FRONT_HALF_THUMB_IDS:
+                        thumb_source = crop_left_front_panel(clean_img)
+                    thumb_img = make_square_lead_thumb(thumb_source, size=thumb_width)
                 else:
                     thumb_img = resize_max_width(clean_img, thumb_width)
                 thumb_img = apply_watermark(thumb_img, watermark, folder_id=folder.name)

@@ -228,6 +228,7 @@ export function archiveItemNoun(guitar: Guitar): string {
   if (guitar.category === "Vintage Amp") return "MIJ vintage amp";
   if (guitar.category === "Synth / Rhythm") return "MIJ vintage synth or rhythm machine";
   if (guitar.category === "Other String") return "MIJ vintage string instrument";
+  if (guitar.category === "Other Music Gear") return "MIJ vintage music gear";
   return "MIJ vintage instrument";
 }
 
