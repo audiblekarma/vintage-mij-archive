@@ -1,0 +1,89 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import GuitarCard from "../../components/GuitarCard.astro";
+import NoticeBox from "../../components/NoticeBox.astro";
+import { SITE } from "../../config/site";
+import { brandIntro } from "../../data/brandIntros";
+import { getBrandArchivePage, loadBrandArchivePages } from "../../lib/brands";
+import { guitarTitle } from "../../lib/guitars";
+
+export function getStaticPaths() {
+  return loadBrandArchivePages().map((page) => ({
+    params: { slug: page.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const page = slug ? getBrandArchivePage(slug) : undefined;
+
+if (!page) {
+  throw new Error(`Brand archive page not found: ${slug}`);
+}
+
+const intro = brandIntro(page.brand);
+const pagePath = `/brands/${page.slug}`;
+const pageUrl = new URL(pagePath, SITE.url).href;
+const title = `${page.brand} sold archive`;
+const description = `Browse previously sold ${page.brand} instruments from the Vintage MIJ Archive, with original photos and estimated historical references.`;
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
+      { "@type": "ListItem", position: 2, name: "Sold Archive", item: new URL("/archive", SITE.url).href },
+      { "@type": "ListItem", position: 3, name: page.brand, item: pageUrl },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: title,
+    url: pageUrl,
+    description,
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE.name,
+      url: SITE.url,
+    },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: page.items.length,
+      itemListElement: page.items.map((guitar, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: new URL(`/archive/${guitar.id}`, SITE.url).href,
+        name: guitarTitle(guitar),
+      })),
+    },
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonicalPath={pagePath} jsonLd={jsonLd}>
+  <div class="max-w-3xl">
+    <p class="text-sm uppercase tracking-[0.18em] text-gold">Brand archive</p>
+    <h1 class="mt-2 font-serif text-4xl sm:text-5xl">{page.brand}</h1>
+    <p class="mt-4 text-lg text-ink-soft">{intro}</p>
+    <p class="mt-4 text-sm text-ink-soft">
+      Related tools:
+      <a href="/tools/serial-lookup" class="text-ink underline underline-offset-4">serial lookup</a>
+      and
+      <a href="/tools/search-launcher" class="text-ink underline underline-offset-4">EN→JA search launcher</a>.
+    </p>
+  </div>
+
+  <div class="mt-8">
+    <NoticeBox />
+  </div>
+
+  <section class="mt-10">
+    <p class="text-sm text-ink-soft">
+      Showing {page.items.length} archive {page.items.length === 1 ? "entry" : "entries"}
+    </p>
+    <div class="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+      {page.items.map((guitar) => <GuitarCard guitar={guitar} />)}
+    </div>
+  </section>
+</BaseLayout>
