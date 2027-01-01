@@ -32,6 +32,7 @@ export interface Guitar {
   thumbSrc: string | null;
   status: string;
   youtubeSearchQuery: string;
+  featuredRank: number | null;
 }
 
 const CSV_PATH = path.join(process.cwd(), "data", "guitars.csv");
@@ -64,6 +65,12 @@ function parseSpecs(raw: string): Record<string, string> {
   } catch {
     return {};
   }
+}
+
+function parseFeaturedRank(raw: string): number | null {
+  if (!raw.trim()) return null;
+  const numeric = Number(raw);
+  return Number.isFinite(numeric) ? numeric : null;
 }
 
 function parseTags(raw: string): string[] {
@@ -159,6 +166,7 @@ function toGuitar(row: Record<string, string>): Guitar | null {
     thumbSrc: first?.thumbSrc ?? null,
     status: cell(row, "status"),
     youtubeSearchQuery: cell(row, "youtube_search_query", "youtubeSearchQuery"),
+    featuredRank: parseFeaturedRank(cell(row, "featured_rank", "featuredRank")),
   };
 }
 
@@ -234,6 +242,39 @@ export function formatWeightKg(value: string): string {
 
 export function guitarTitle(guitar: Guitar): string {
   return [guitar.brand, guitar.model].filter(Boolean).join(" ");
+}
+
+const CATEGORY_LABELS: Record<string, string> = {
+  electric_guitar: "Electric Guitar",
+  electric_bass: "Electric Bass",
+  acoustic_guitar: "Acoustic Guitar",
+  "Effects Pedal": "Effects Pedal",
+  "Tape Echo": "Tape Echo",
+  "Vintage Amp": "Vintage Amp",
+  "Synth / Rhythm": "Synth / Rhythm",
+  "Other String": "Other String",
+  "Other Music Gear": "Other Music Gear",
+};
+
+export function archiveCategoryLabel(category: string): string {
+  return CATEGORY_LABELS[category] || category;
+}
+
+export function guitarCardMeta(guitar: Guitar): string {
+  const parts: string[] = [];
+  if (guitar.yearEst) parts.push(guitar.yearEst);
+  if (guitar.factoryEst) {
+    parts.push(guitar.factoryEst);
+  } else if (guitar.tags.some((tag) => tag.toLowerCase() === "mij")) {
+    parts.push("MIJ");
+  }
+  if (guitar.weightKg) {
+    const weight = formatWeightKg(guitar.weightKg);
+    if (weight !== "Unlisted") parts.push(weight);
+  }
+  const categoryLabel = archiveCategoryLabel(guitar.category);
+  if (categoryLabel && parts.length < 3) parts.push(categoryLabel);
+  return parts.slice(0, 3).join(" · ");
 }
 
 const GUITAR_CATEGORIES = new Set(["electric_guitar", "acoustic_guitar", "electric_bass"]);

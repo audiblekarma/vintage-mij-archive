@@ -67,13 +67,10 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     </a>
     <header class="border-b border-line bg-card/90 backdrop-blur">
       <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <a href="/" class="group min-w-0 flex flex-col">
+        <a href="/" class="group min-w-0">
           <span class="font-serif text-xl tracking-tight text-ink sm:text-2xl">{SITE.name}</span>
-          <span class="hidden text-xs uppercase tracking-[0.18em] text-gold sm:block">
-            Made in Japan reference archive
-          </span>
         </a>
-        <nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary" class="hidden items-center gap-5 md:flex">
           {
             NAV_LINKS.map((link) => {
               const href = link.href.replace(/\/$/, "") || "/";
@@ -82,8 +79,8 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
                 <a
                   href={link.href}
                   class:list={[
-                    "rounded-full px-3 py-2 text-sm transition",
-                    active ? "bg-ink text-paper" : "text-ink-soft hover:bg-paper-deep hover:text-ink",
+                    "text-sm transition",
+                    active ? "font-medium text-ink" : "text-ink-soft hover:text-ink",
                   ]}
                   aria-current={active ? "page" : undefined}
                 >
@@ -94,13 +91,13 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           }
         </nav>
         <details class="relative md:hidden">
-          <summary class="cursor-pointer list-none rounded-full border border-line bg-paper px-3 py-2 text-sm">
+          <summary class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center rounded-full border border-line bg-paper px-3 text-sm">
             Menu
           </summary>
           <div class="absolute right-0 z-20 mt-2 w-56 rounded-2xl border border-line bg-card p-2 shadow-lg">
             {
               NAV_LINKS.map((link) => (
-                <a href={link.href} class="block rounded-xl px-3 py-2 text-sm text-ink hover:bg-paper">
+                <a href={link.href} class="flex min-h-[44px] items-center rounded-xl px-3 text-sm text-ink hover:bg-paper">
                   {link.label}
                 </a>
               ))

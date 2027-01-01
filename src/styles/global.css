@@ -35,3 +35,53 @@ body {
 .phrase-modal::backdrop {
   background: rgba(17, 16, 14, 0.72);
 }
+
+.featured-shelf {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.featured-shelf::-webkit-scrollbar {
+  display: none;
+}
+
+.featured-shelf-card {
+  flex: 0 0 78%;
+}
+
+@media (min-width: 768px) {
+  .featured-shelf-card {
+    flex-basis: calc((100% - 2rem) / 3);
+  }
+}
+
+@media (min-width: 1024px) {
+  .featured-shelf-card {
+    flex-basis: calc((100% - 3rem) / 4);
+  }
+}
+
+.archive-lightbox {
+  width: 100vw;
+  height: 100vh;
+  max-width: 100vw;
+  max-height: 100vh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(17 16 14 / 0.94);
+  color: #fffdf9;
+}
+
+.archive-lightbox::backdrop {
+  background: rgb(17 16 14 / 0.78);
+}
+
+.brand-pill-row {
+  scrollbar-width: none;
+}
+
+.brand-pill-row::-webkit-scrollbar {
+  display: none;
+}

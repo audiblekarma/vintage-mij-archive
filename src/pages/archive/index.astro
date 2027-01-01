@@ -3,50 +3,40 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import GuitarCard from "../../components/GuitarCard.astro";
 import NoticeBox from "../../components/NoticeBox.astro";
 import { SITE } from "../../config/site";
-import { loadBrandArchivePages } from "../../lib/brands";
-import { loadPublishedGuitars, uniqueSorted } from "../../lib/guitars";
+import { ARCHIVE_PAGE_SIZE, ARCHIVE_TABS, archiveGroupForCategory } from "../../lib/archiveFilters";
+import { loadPublishedGuitars } from "../../lib/guitars";
 
 const guitars = loadPublishedGuitars();
-const brands = uniqueSorted(guitars.map((guitar) => guitar.brand));
-const brandPages = loadBrandArchivePages();
-const ARCHIVE_FILTER_CATEGORIES = [
-  "Effects Pedal",
-  "Tape Echo",
-  "Vintage Amp",
-  "Synth / Rhythm",
-  "Other String",
-  "Other Music Gear",
-];
-const categories = uniqueSorted([
-  ...guitars.map((guitar) => guitar.category),
-  ...ARCHIVE_FILTER_CATEGORIES,
-]);
+const tabCounts = Object.fromEntries(
+  ARCHIVE_TABS.map((tab) => [
+    tab.id,
+    tab.id === "all"
+      ? guitars.length
+      : guitars.filter((guitar) => archiveGroupForCategory(guitar.category) === tab.id).length,
+  ]),
+) as Record<(typeof ARCHIVE_TABS)[number]["id"], number>;
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: [
     { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", SITE.url).href },
-    { "@type": "ListItem", position: 2, name: "Sold Archive", item: new URL("/archive", SITE.url).href },
+    { "@type": "ListItem", position: 2, name: "Archive", item: new URL("/archive", SITE.url).href },
   ],
 };
 ---
 
 <BaseLayout
-  title="Sold Archive"
+  title="Archive"
   description="Browse previously sold Vintage MIJ guitars, basses, effects pedals & music gear with original photos, estimated years, estimated factories, and historical reference prices."
   canonicalPath="/archive"
   jsonLd={jsonLd}
 >
   <div class="max-w-3xl">
-    <p class="text-sm uppercase tracking-[0.18em] text-gold">Sold Archive</p>
-    <h1 class="mt-2 font-serif text-4xl sm:text-5xl">
-      Previously sold Vintage MIJ guitars, basses, effects pedals & music gear
-    </h1>
+    <h1 class="font-serif text-4xl sm:text-5xl">Archive</h1>
     <p class="mt-4 text-lg text-ink-soft">
-      These pages document Vintage MIJ guitars, basses, effects pedals & music gear a former seller
-      actually handled. Photos are original. Years, factories, and prices are estimated historical
-      references, not current listings.
+      Previously sold Vintage MIJ guitars, basses, effects pedals & music gear. Photos are original.
+      Years, factories, and prices are estimated historical references, not current listings.
     </p>
   </div>
 
@@ -55,66 +45,49 @@ const jsonLd = {
   </div>
 
   {
-    brandPages.length > 0 && (
-      <nav aria-label="Brand archive pages" class="mt-6 max-w-3xl text-sm text-ink-soft">
-        <p>
-          Brand pages:
-          {brandPages.map((page, index) => (
-            <>
-              {index > 0 ? " · " : " "}
-              <a href={`/brands/${page.slug}`} class="text-ink underline-offset-4 hover:underline">
-                {page.brand}
-              </a>
-            </>
-          ))}
-        </p>
-      </nav>
-    )
-  }
-
-  {
     guitars.length === 0 ? (
       <section class="mt-10 rounded-3xl border border-dashed border-line bg-card px-6 py-12 text-center">
         <h2 class="font-serif text-3xl">No published archive entries yet</h2>
         <p class="mx-auto mt-4 max-w-2xl text-ink-soft">
-          Add rows to <code class="rounded bg-paper-deep px-1.5 py-0.5">data/guitars.csv</code> and set
-          <code class="rounded bg-paper-deep px-1.5 py-0.5">status=published</code> when an entry is ready.
-          Rows marked <code class="rounded bg-paper-deep px-1.5 py-0.5">example_delete_before_publish</code>,
-          or rows with blank brand and model, stay hidden. Place processed photos in
-          <code class="rounded bg-paper-deep px-1.5 py-0.5">public/images/archive/&lt;image_folder&gt;/</code>
-          as <code class="rounded bg-paper-deep px-1.5 py-0.5">01.webp</code>,
-          <code class="rounded bg-paper-deep px-1.5 py-0.5">01-thumb.webp</code>, and so on.
+          Published archive entries will appear here when they are ready.
         </p>
       </section>
     ) : (
-      <section class="mt-10">
-        <form id="archive-filters" class="grid gap-4 rounded-3xl border border-line bg-card p-4 sm:grid-cols-2 lg:grid-cols-4 sm:p-5">
+      <section class="mt-8">
+        <div
+          id="archive-tabs"
+          class="brand-pill-row flex gap-2 overflow-x-auto pb-1"
+          role="tablist"
+          aria-label="Archive categories"
+        >
+          {ARCHIVE_TABS.map((tab) => (
+            <button
+              type="button"
+              class="archive-tab inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-line bg-card px-4 text-sm font-medium text-ink"
+              data-tab={tab.id}
+              data-query={tab.query}
+              role="tab"
+              aria-selected={tab.id === "all" ? "true" : "false"}
+            >
+              <span>{tab.label}</span>
+              <span class="rounded-full bg-paper-deep px-2 py-0.5 text-xs text-ink-soft">{tabCounts[tab.id]}</span>
+            </button>
+          ))}
+        </div>
+
+        <form id="archive-filters" class="mt-4 grid gap-3 rounded-3xl border border-line bg-card p-4 sm:grid-cols-[1fr_12rem] sm:p-5">
           <label class="block text-sm">
-            <span class="mb-1 block text-ink-soft">Keyword</span>
+            <span class="mb-1 block text-ink-soft">Search</span>
             <input
               id="filter-keyword"
               type="search"
-              placeholder="Brand, model, factory, tag..."
-              class="w-full rounded-xl border border-line bg-paper px-3 py-2"
+              placeholder="Search vintage gear..."
+              class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3 py-2"
             />
           </label>
           <label class="block text-sm">
-            <span class="mb-1 block text-ink-soft">Brand</span>
-            <select id="filter-brand" class="w-full rounded-xl border border-line bg-paper px-3 py-2">
-              <option value="">All brands</option>
-              {brands.map((brand) => <option value={brand}>{brand}</option>)}
-            </select>
-          </label>
-          <label class="block text-sm">
-            <span class="mb-1 block text-ink-soft">Category</span>
-            <select id="filter-category" class="w-full rounded-xl border border-line bg-paper px-3 py-2">
-              <option value="">All categories</option>
-              {categories.map((category) => <option value={category}>{category}</option>)}
-            </select>
-          </label>
-          <label class="block text-sm">
             <span class="mb-1 block text-ink-soft">Sort</span>
-            <select id="filter-sort" class="w-full rounded-xl border border-line bg-paper px-3 py-2">
+            <select id="filter-sort" class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3 py-2">
               <option value="default">Default</option>
               <option value="brand">Brand A–Z</option>
               <option value="category">Category</option>
@@ -125,26 +98,55 @@ const jsonLd = {
         <p id="archive-count" class="mt-4 text-sm text-ink-soft">
           Showing {guitars.length} archive {guitars.length === 1 ? "entry" : "entries"}
         </p>
-        <p id="archive-empty-filter" class="mt-6 hidden rounded-2xl border border-line bg-card px-4 py-6 text-center text-ink-soft">
-          No archive entries match those filters.
-        </p>
-        <div id="archive-grid" class="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {guitars.map((guitar) => <GuitarCard guitar={guitar} />)}
+        <div id="archive-empty-filter" class="mt-6 hidden rounded-2xl border border-line bg-card px-4 py-8 text-center">
+          <p class="text-ink-soft">No archive entries match those filters.</p>
+          <div class="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <button
+              type="button"
+              id="archive-reset"
+              class="inline-flex min-h-[44px] items-center rounded-full bg-ink px-5 text-sm font-medium text-paper"
+            >
+              Reset filters
+            </button>
+            <a
+              href="/tools/search-launcher"
+              class="inline-flex min-h-[44px] items-center rounded-full border border-line bg-paper px-5 text-sm font-medium hover:border-ink"
+            >
+              Search Japanese shops →
+            </a>
+          </div>
         </div>
+        <div id="archive-grid" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {guitars.map((guitar) => (
+            <GuitarCard guitar={guitar} />
+          ))}
+        </div>
+        <nav id="archive-pagination" class="mt-8 hidden items-center justify-center gap-2" aria-label="Archive pages"></nav>
       </section>
     )
   }
 </BaseLayout>
 
 <script>
+  import {
+    ARCHIVE_PAGE_SIZE,
+    archiveQueryForTab,
+    archiveTabFromQuery,
+    type ArchiveTabId,
+  } from "../../lib/archiveFilters";
+
   const keywordInput = document.querySelector<HTMLInputElement>("#filter-keyword");
-  const brandSelect = document.querySelector<HTMLSelectElement>("#filter-brand");
-  const categorySelect = document.querySelector<HTMLSelectElement>("#filter-category");
   const sortSelect = document.querySelector<HTMLSelectElement>("#filter-sort");
   const grid = document.querySelector<HTMLElement>("#archive-grid");
   const cards = [...document.querySelectorAll<HTMLElement>(".guitar-card")];
   const countEl = document.querySelector("#archive-count");
   const emptyEl = document.querySelector("#archive-empty-filter");
+  const paginationEl = document.querySelector<HTMLElement>("#archive-pagination");
+  const resetButton = document.querySelector<HTMLButtonElement>("#archive-reset");
+  const tabButtons = [...document.querySelectorAll<HTMLButtonElement>(".archive-tab")];
+
+  let currentTab: ArchiveTabId = "all";
+  let currentPage = 1;
 
   function compareText(a: string, b: string): number {
     return a.localeCompare(b, "en", { sensitivity: "base" });
@@ -171,32 +173,160 @@ const jsonLd = {
     for (const card of ordered) grid.appendChild(card);
   }
 
-  function applyFilters() {
-    if (!keywordInput || !brandSelect || !categorySelect) return;
-    const keyword = keywordInput.value.trim().toLowerCase();
-    const brand = brandSelect.value;
-    const category = categorySelect.value;
-    let visible = 0;
+  function matchingCards(): HTMLElement[] {
+    const keyword = keywordInput?.value.trim().toLowerCase() ?? "";
+    return [...(grid?.querySelectorAll<HTMLElement>(".guitar-card") ?? [])].filter((card) => {
+      const matchesKeyword = !keyword || (card.dataset.search ?? "").includes(keyword);
+      const matchesTab = currentTab === "all" || card.dataset.group === currentTab;
+      return matchesKeyword && matchesTab;
+    });
+  }
 
+  function writeUrl() {
+    const params = new URLSearchParams();
+    const query = archiveQueryForTab(currentTab);
+    const keyword = keywordInput?.value.trim() ?? "";
+    const sort = sortSelect?.value ?? "default";
+    if (query) params.set("category", query);
+    if (keyword) params.set("q", keyword);
+    if (sort && sort !== "default") params.set("sort", sort);
+    if (currentPage > 1) params.set("page", String(currentPage));
+    const next = params.toString() ? `${location.pathname}?${params.toString()}` : location.pathname;
+    history.replaceState(null, "", next);
+  }
+
+  function readUrl() {
+    const params = new URLSearchParams(location.search);
+    currentTab = archiveTabFromQuery(params.get("category"));
+    if (keywordInput) keywordInput.value = params.get("q") ?? "";
+    const sort = params.get("sort") ?? "default";
+    if (sortSelect) {
+      sortSelect.value = sort === "brand" || sort === "category" ? sort : "default";
+    }
+    const page = Number(params.get("page") ?? "1");
+    currentPage = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;
+  }
+
+  function pageWindow(totalPages: number): Array<number | "ellipsis"> {
+    if (totalPages <= 7) return Array.from({ length: totalPages }, (_, index) => index + 1);
+    const pages = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
+    const ordered = [...pages].filter((page) => page >= 1 && page <= totalPages).sort((a, b) => a - b);
+    const result: Array<number | "ellipsis"> = [];
+    for (const page of ordered) {
+      const prev = result[result.length - 1];
+      if (typeof prev === "number" && page - prev > 1) result.push("ellipsis");
+      result.push(page);
+    }
+    return result;
+  }
+
+  function renderPagination(totalPages: number) {
+    if (!paginationEl) return;
+    paginationEl.replaceChildren();
+    if (totalPages <= 1) {
+      paginationEl.classList.add("hidden");
+      paginationEl.classList.remove("flex");
+      return;
+    }
+    paginationEl.classList.remove("hidden");
+    paginationEl.classList.add("flex");
+
+    const makeButton = (label: string, page: number, disabled: boolean, current = false) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.className =
+        "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-line bg-card px-3 text-sm";
+      if (current) button.classList.add("bg-ink", "text-paper", "border-ink");
+      button.disabled = disabled;
+      if (disabled) button.classList.add("opacity-40");
+      button.addEventListener("click", () => {
+        currentPage = page;
+        applyFilters(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      return button;
+    };
+
+    paginationEl.appendChild(makeButton("Prev", Math.max(1, currentPage - 1), currentPage <= 1));
+
+    const desktop = document.createElement("div");
+    desktop.className = "hidden items-center gap-2 sm:flex";
+    for (const item of pageWindow(totalPages)) {
+      if (item === "ellipsis") {
+        const span = document.createElement("span");
+        span.textContent = "…";
+        span.className = "px-1 text-ink-soft";
+        desktop.appendChild(span);
+      } else {
+        desktop.appendChild(makeButton(String(item), item, false, item === currentPage));
+      }
+    }
+    paginationEl.appendChild(desktop);
+
+    const mobile = document.createElement("p");
+    mobile.className = "px-2 text-sm text-ink-soft sm:hidden";
+    mobile.textContent = `${currentPage} / ${totalPages}`;
+    paginationEl.appendChild(mobile);
+
+    paginationEl.appendChild(makeButton("Next", Math.min(totalPages, currentPage + 1), currentPage >= totalPages));
+  }
+
+  function applyFilters(resetPage: boolean) {
+    if (resetPage) currentPage = 1;
     sortCards();
+    const matched = matchingCards();
+    const totalPages = Math.max(1, Math.ceil(matched.length / ARCHIVE_PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const start = (currentPage - 1) * ARCHIVE_PAGE_SIZE;
+    const pageIds = new Set(matched.slice(start, start + ARCHIVE_PAGE_SIZE).map((card) => card.dataset.id));
 
     for (const card of cards) {
-      const matchesKeyword = !keyword || (card.dataset.search ?? "").includes(keyword);
-      const matchesBrand = !brand || card.dataset.brand === brand;
-      const matchesCategory = !category || card.dataset.category === category;
-      const show = matchesKeyword && matchesBrand && matchesCategory;
-      card.classList.toggle("hidden", !show);
-      if (show) visible += 1;
+      card.classList.toggle("hidden", !pageIds.has(card.dataset.id));
     }
 
     if (countEl) {
-      countEl.textContent = `Showing ${visible} archive ${visible === 1 ? "entry" : "entries"}`;
+      countEl.textContent = `Showing ${matched.length} archive ${matched.length === 1 ? "entry" : "entries"}`;
     }
-    emptyEl?.classList.toggle("hidden", visible !== 0);
+    emptyEl?.classList.toggle("hidden", matched.length !== 0);
+    grid?.classList.toggle("hidden", matched.length === 0);
+
+    for (const button of tabButtons) {
+      const selected = button.dataset.tab === currentTab;
+      button.setAttribute("aria-selected", selected ? "true" : "false");
+      button.classList.toggle("bg-ink", selected);
+      button.classList.toggle("text-paper", selected);
+      button.classList.toggle("border-ink", selected);
+      button.classList.toggle("bg-card", !selected);
+      button.classList.toggle("text-ink", !selected);
+    }
+
+    renderPagination(matched.length === 0 ? 0 : totalPages);
+    writeUrl();
   }
 
-  keywordInput?.addEventListener("input", applyFilters);
-  brandSelect?.addEventListener("change", applyFilters);
-  categorySelect?.addEventListener("change", applyFilters);
-  sortSelect?.addEventListener("change", applyFilters);
+  function resetFilters() {
+    currentTab = "all";
+    currentPage = 1;
+    if (keywordInput) keywordInput.value = "";
+    if (sortSelect) sortSelect.value = "default";
+    applyFilters(false);
+  }
+
+  readUrl();
+  applyFilters(false);
+
+  keywordInput?.addEventListener("input", () => applyFilters(true));
+  sortSelect?.addEventListener("change", () => applyFilters(true));
+  resetButton?.addEventListener("click", resetFilters);
+  for (const button of tabButtons) {
+    button.addEventListener("click", () => {
+      currentTab = archiveTabFromQuery(button.dataset.query || button.dataset.tab);
+      applyFilters(true);
+    });
+  }
+  window.addEventListener("popstate", () => {
+    readUrl();
+    applyFilters(false);
+  });
 </script>

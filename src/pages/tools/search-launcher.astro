@@ -168,5 +168,11 @@ const jsonLd = {
     });
   }
 
+  const params = new URLSearchParams(window.location.search);
+  const presetQuery = params.get("q");
+  if (presetQuery && input) {
+    input.value = presetQuery;
+  }
+
   refresh();
 </script>

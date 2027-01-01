@@ -1,13 +1,7 @@
 ---
 import type { Guitar } from "../lib/guitars";
-import {
-  formatJpy,
-  formatUsd,
-  formatWeightKg,
-  guitarAlt,
-  guitarSearchBlob,
-  guitarTitle,
-} from "../lib/guitars";
+import { archiveGroupForCategory } from "../lib/archiveFilters";
+import { guitarAlt, guitarCardMeta, guitarSearchBlob, guitarTitle } from "../lib/guitars";
 
 interface Props {
   guitar: Guitar;
@@ -15,26 +9,20 @@ interface Props {
 
 const { guitar } = Astro.props;
 const title = guitarTitle(guitar);
-const facts = [
-  guitar.yearEst ? { label: "Estimated year", value: guitar.yearEst } : null,
-  guitar.weightKg ? { label: "Weight", value: formatWeightKg(guitar.weightKg) } : null,
-  guitar.factoryEst ? { label: "Estimated factory", value: guitar.factoryEst } : null,
-  guitar.priceJpyEst ? { label: "Estimated JPY", value: formatJpy(guitar.priceJpyEst) } : null,
-  guitar.priceUsdEst ? { label: "Estimated USD", value: formatUsd(guitar.priceUsdEst) } : null,
-  guitar.conditionGrade ? { label: "Condition grade", value: guitar.conditionGrade } : null,
-].filter((fact): fact is { label: string; value: string } => fact !== null);
+const meta = guitarCardMeta(guitar);
 ---
 
 <article
-  class="guitar-card flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-card shadow-sm"
+  class="guitar-card flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-sm"
   data-id={guitar.id}
   data-brand={guitar.brand}
   data-category={guitar.category}
+  data-group={archiveGroupForCategory(guitar.category)}
   data-search={guitarSearchBlob(guitar)}
 >
   <a
     href={`/archive/${guitar.id}`}
-    class="flex aspect-[4/3] max-h-[240px] items-center justify-center border-b border-stone-100 bg-white p-2"
+    class="flex aspect-square items-center justify-center bg-white p-3"
   >
     {
       guitar.thumbSrc ? (
@@ -45,28 +33,16 @@ const facts = [
           loading="lazy"
         />
       ) : (
-        <div class="px-6 text-center text-sm text-ink-soft">
+        <div class="px-4 text-center text-sm text-ink-soft">
           Photos for this archive entry are being prepared.
         </div>
       )
     }
   </a>
-  <div class="flex flex-1 flex-col gap-3 p-5">
-    <div>
-      <p class="text-xs uppercase tracking-[0.16em] text-gold">{guitar.category || "Archive entry"}</p>
-      <h2 class="mt-1 font-serif text-2xl leading-tight">
-        <a href={`/archive/${guitar.id}`} class="hover:text-oxblood">{title}</a>
-      </h2>
-    </div>
-    <dl class="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
-      {
-        facts.map((fact) => (
-          <div>
-            <dt class="text-ink-soft">{fact.label}</dt>
-            <dd class="font-medium">{fact.value}</dd>
-          </div>
-        ))
-      }
-    </dl>
+  <div class="flex flex-1 flex-col gap-1.5 px-3 py-3">
+    <h2 class="line-clamp-2 font-serif text-lg leading-snug">
+      <a href={`/archive/${guitar.id}`} class="hover:text-oxblood">{title}</a>
+    </h2>
+    {meta && <p class="truncate text-sm text-ink-soft">{meta}</p>}
   </div>
 </article>
