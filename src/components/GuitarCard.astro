@@ -1,6 +1,6 @@
 ---
 import type { Guitar } from "../lib/guitars";
-import { archiveGroupForCategory } from "../lib/archiveFilters";
+import { archiveGroupForGuitar } from "../lib/archiveFilters";
 import { guitarAlt, guitarCardMeta, guitarSearchBlob, guitarTitle } from "../lib/guitars";
 
 interface Props {
@@ -17,7 +17,7 @@ const meta = guitarCardMeta(guitar);
   data-id={guitar.id}
   data-brand={guitar.brand}
   data-category={guitar.category}
-  data-group={archiveGroupForCategory(guitar.category)}
+  data-group={archiveGroupForGuitar(guitar)}
   data-search={guitarSearchBlob(guitar)}
 >
   <a

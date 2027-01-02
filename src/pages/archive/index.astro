@@ -3,7 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import GuitarCard from "../../components/GuitarCard.astro";
 import NoticeBox from "../../components/NoticeBox.astro";
 import { SITE } from "../../config/site";
-import { ARCHIVE_PAGE_SIZE, ARCHIVE_TABS, archiveGroupForCategory } from "../../lib/archiveFilters";
+import { ARCHIVE_PAGE_SIZE, ARCHIVE_TABS, archiveGroupForGuitar } from "../../lib/archiveFilters";
 import { loadPublishedGuitars } from "../../lib/guitars";
 
 const guitars = loadPublishedGuitars();
@@ -12,7 +12,7 @@ const tabCounts = Object.fromEntries(
     tab.id,
     tab.id === "all"
       ? guitars.length
-      : guitars.filter((guitar) => archiveGroupForCategory(guitar.category) === tab.id).length,
+      : guitars.filter((guitar) => archiveGroupForGuitar(guitar) === tab.id).length,
   ]),
 ) as Record<(typeof ARCHIVE_TABS)[number]["id"], number>;
 

@@ -1,10 +1,11 @@
+import { ARCHIVE_TABS, archiveGroupForGuitar, archiveQueryForTab, type ArchiveGroupId } from "./archiveFilters";
 import { loadPublishedGuitars, type Guitar } from "./guitars";
 
 export const FEATURED_SHELF_LIMIT = 8;
 const BRAND_CAP = 2;
 
 export interface FeaturedShelf {
-  id: "electric" | "effects" | "mixed";
+  id: ArchiveGroupId;
   title: string;
   viewAllHref: string;
   items: Guitar[];
@@ -94,82 +95,17 @@ export function pickFeaturedShelfItems(candidates: Guitar[], limit = FEATURED_SH
   return reorderToSeparateShapes(selected.slice(0, limit));
 }
 
-function pickMixedShelfItems(candidates: Guitar[], limit = FEATURED_SHELF_LIMIT): Guitar[] {
-  const bass = candidates.filter((guitar) => guitar.category === "electric_bass");
-  const acoustic = candidates.filter((guitar) => guitar.category === "acoustic_guitar");
-  const gear = candidates.filter(
-    (guitar) => guitar.category !== "electric_bass" && guitar.category !== "acoustic_guitar",
-  );
-
-  const selected: Guitar[] = [];
-  const brandCount = new Map<string, number>();
-
-  const takeFrom = (pool: Guitar[], quota: number) => {
-    const ranked = [...pool].sort(compareCandidates);
-    let added = 0;
-    for (const brandCap of [1, BRAND_CAP]) {
-      for (const guitar of ranked) {
-        if (selected.length >= limit || added >= quota) return;
-        if (selected.some((item) => item.id === guitar.id)) continue;
-        const brand = guitar.brand || guitar.id;
-        if ((brandCount.get(brand) ?? 0) >= brandCap) continue;
-        selected.push(guitar);
-        brandCount.set(brand, (brandCount.get(brand) ?? 0) + 1);
-        added += 1;
-      }
-    }
-  };
-
-  takeFrom(bass, 3);
-  takeFrom(acoustic, 3);
-  takeFrom(gear, 2);
-
-  if (selected.length < limit) {
-    for (const guitar of pickFeaturedShelfItems(candidates, limit)) {
-      if (selected.length >= limit) break;
-      if (selected.some((item) => item.id === guitar.id)) continue;
-      const brand = guitar.brand || guitar.id;
-      if ((brandCount.get(brand) ?? 0) >= BRAND_CAP) continue;
-      selected.push(guitar);
-      brandCount.set(brand, (brandCount.get(brand) ?? 0) + 1);
-    }
-  }
-
-  return reorderToSeparateShapes(selected.slice(0, limit));
-}
-
 export function loadFeaturedShelves(): FeaturedShelf[] {
   const published = loadPublishedGuitars();
-  const electric = published.filter((guitar) => guitar.category === "electric_guitar");
-  const effects = published.filter(
-    (guitar) => guitar.category === "Effects Pedal" || guitar.category === "Tape Echo",
-  );
-  const mixed = published.filter(
-    (guitar) =>
-      guitar.category !== "electric_guitar" &&
-      guitar.category !== "Effects Pedal" &&
-      guitar.category !== "Tape Echo",
-  );
-
-  const shelves: FeaturedShelf[] = [
-    {
-      id: "electric",
-      title: "Vintage Electric Guitars",
-      viewAllHref: "/archive/?category=Electric+Guitar",
-      items: pickFeaturedShelfItems(electric),
-    },
-    {
-      id: "effects",
-      title: "Effects Pedals & Tape Echoes",
-      viewAllHref: "/archive/?category=Effects+%26+Echo",
-      items: pickFeaturedShelfItems(effects),
-    },
-    {
-      id: "mixed",
-      title: "Basses, Acoustics & Gear",
-      viewAllHref: "/archive/",
-      items: pickMixedShelfItems(mixed),
-    },
-  ];
+  const shelves: FeaturedShelf[] = ARCHIVE_TABS.filter((tab) => tab.id !== "all").map((tab) => {
+    const items = published.filter((guitar) => archiveGroupForGuitar(guitar) === tab.id);
+    const query = archiveQueryForTab(tab.id);
+    return {
+      id: tab.id,
+      title: tab.label,
+      viewAllHref: `/archive/?category=${encodeURIComponent(query).replace(/%20/g, "+")}`,
+      items: pickFeaturedShelfItems(items),
+    };
+  });
   return shelves.filter((shelf) => shelf.items.length > 0);
 }
